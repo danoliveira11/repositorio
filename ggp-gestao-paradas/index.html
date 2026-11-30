@@ -428,9 +428,9 @@ details summary{cursor:pointer;font-weight:600}
 .fb-form textarea{min-height:70px;resize:vertical;font-family:inherit}
 .fb-calc{margin-top:8px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}
 .fb-calc b{color:var(--ink)} .fb-calc .neg{color:var(--pend)} .fb-calc .pos{color:var(--ok)}
-.fb-row{display:grid;grid-template-columns:1fr 62px 62px 128px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.fb-row{display:grid;grid-template-columns:1fr 96px 158px 158px 64px 30px;gap:6px;align-items:center;margin-bottom:6px}
 .fb-row.p{grid-template-columns:110px 1fr 1fr 30px}
-.fb-row input{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:6px 7px;color:var(--ink);font-size:14px;min-width:0;width:100%;box-sizing:border-box}
+.fb-row input,.fb-row select{border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:6px 7px;color:var(--ink);font-size:14px;min-width:0;width:100%;box-sizing:border-box}
 .fb-row .x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0}
 .fb-row .x:hover{color:var(--pend)}
 .fb-hdr{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
@@ -2152,7 +2152,7 @@ function passa(c,skip=[]){
   if(on('mod')&&modeloOf(c.frota)!==IX.mod) return false;
   if(on('comp')&&!compsList(c).includes(IX.comp)) return false;
   if(on('frota')&&c.id!==IX.frota) return false;
-  if(on('mot')&&!((c.feedback&&c.feedback.desvios)||[]).some(d=>motKey(d)===IX.mot&&(num(d.min)||0)>0)) return false;
+  if(on('mot')&&!((c.feedback&&c.feedback.desvios)||[]).some(d=>motKey(d)===IX.mot&&dvMin(d)>0)) return false;
   if(on('ast')&&!c.acoes.some(a=>(acStatus(a)||'__sem')===IX.ast)) return false;
   if(on('resp')&&!c.acoes.some(a=>farolOf(a)==='vencido'&&(respsOf(a).length?respsOf(a):['Sem responsável']).includes(IX.resp))) return false;
   return true;
@@ -2245,7 +2245,7 @@ function renderInd(){
   const noPrazo=comDur.filter(x=>x.k.desvio<=0).length;
   const dvMed=comDur.length?comDur.reduce((s,x)=>s+x.k.desvio,0)/comDur.length:null;
   const dvSel=x=>(x.f.desvios||[]).filter(d=>!IX.mot||motKey(d)===IX.mot);
-  const dvTot=fbs.reduce((s,x)=>s+dvSel(x).reduce((t,d)=>t+(num(d.min)||0),0),0);
+  const dvTot=fbs.reduce((s,x)=>s+dvSel(x).reduce((t,d)=>t+dvMin(d),0),0);
   const comOrd=fbs.filter(x=>num(x.f.prog)!==null&&num(x.f.exec)!==null);
   const oProg=comOrd.reduce((s,x)=>s+num(x.f.prog),0), oExec=comOrd.reduce((s,x)=>s+num(x.f.exec),0), oExtra=comOrd.reduce((s,x)=>s+(num(x.f.extra)||0),0);
   const semFb=cs.filter(c=>statusOf(c)==='concluido'&&!(c.feedback&&c.feedback.status==='finalizado')).length;
@@ -2255,7 +2255,7 @@ function renderInd(){
   const vence7=all.filter(x=>farolOf(x.a)==='atencao').length, execT=pa.exec+pa.fora;
   const paD=planOf({acoes:acts(P(['ast']),['ast']).map(x=>x.a)});
   // pareto (sem o filtro do próprio motivo)
-  const pm={}; fbOf(P(['mot'])).forEach(x=>(x.f.desvios||[]).forEach(d=>{ const k=motKey(d), m=num(d.min)||0; if(!m) return;
+  const pm={}; fbOf(P(['mot'])).forEach(x=>(x.f.desvios||[]).forEach(d=>{ const k=motKey(d), m=dvMin(d); if(!m) return;
     (pm[k]||(pm[k]={k,l:String(d.desc||'Sem descrição').trim(),v:0,n:0})); pm[k].v+=m; pm[k].n++; }));
   const par=Object.values(pm).sort((a,b)=>b.v-a.v).slice(0,10);
   // perfil
@@ -4209,6 +4209,9 @@ const FB_MSG='Boa tarde, prezados!\n\nSegue o feedback da parada, com a aderênc
 function fbNovo(c){ return {msg:FB_MSG,iniPlan:c.inicio||'',fimPlan:c.termino||'',iniReal:'',fimReal:'',obsDesvio:'',desvios:[],
   tag:c.frota,prog:'',exec:'',naoExec:'',extra:'',po:'',obsOrdens:'',pend:[],obs:'',status:'rascunho'}; }
 const fbMin = (a,b) => { const x=parseDT(a), y=parseDT(b); return x&&y&&y>x ? (y-x)/6e4 : null; };
+const DV_TIPOS=[['desvio','Desvio'],['atraso','Atraso']];
+const dvTipoLbl = t => (DV_TIPOS.find(([k])=>k===t)||DV_TIPOS[0])[1];
+const dvMin = d => { const m=fbMin(d.inicio,d.fim); return m!==null ? m : (num(d.min)||0); };
 const hm = m => { if(m===null||m===undefined) return '–'; const sg=m<0?'−':''; m=Math.round(Math.abs(m)); const h=Math.floor(m/60), mi=m%60; return sg+(h?h+'h':'')+(h&&mi?' ':'')+(mi||!h?mi+'min':''); };
 const hdec = m => m===null||m===undefined ? '–' : (m/60).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+' h';
 const dmyhm = s => { const d=parseDT(s); return d ? dmy(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes()) : '–'; };
@@ -4218,7 +4221,7 @@ function fbCalc(f){
   const desvio = plan!==null&&real!==null ? real-plan : null;
   const dIni = parseDT(f.iniPlan)&&parseDT(f.iniReal) ? (parseDT(f.iniReal)-parseDT(f.iniPlan))/6e4 : null;
   const dFim = parseDT(f.fimPlan)&&parseDT(f.fimReal) ? (parseDT(f.fimReal)-parseDT(f.fimPlan))/6e4 : null;
-  const totDesv=(f.desvios||[]).reduce((s,d)=>s+(num(d.min)||0),0);
+  const totDesv=(f.desvios||[]).reduce((s,d)=>s+dvMin(d),0);
   return {plan,real,desvio,dIni,dFim,totDesv};
 }
 const dvCol = m => m===null ? '#6B7178' : m>0 ? '#D3392A' : '#2E9E4F';
@@ -4249,9 +4252,12 @@ function renderFb(id){
   if(!podeReport()){ v.innerHTML=`<div class="vnav"><button class="back" data-go="#/card/${c.id}">← Voltar</button></div><p class="empty">O feedback e o relatório da parada são restritos a Editores e Donos.</p>`; return; }
   if(!c.feedback){ c.feedback=fbNovo(c); }
   const f=c.feedback;
-  const dsv=(f.desvios||[]).map(d=>{ const m=num(d.min)||0; return `<div class="fb-row" data-did="${d.id}">
-      <input data-dv="desc" value="${esc(d.desc)}" placeholder="Ex.: Aguardando lavador" list="dlDesv"><input data-dv="h" type="number" min="0" value="${Math.floor(m/60)||''}" placeholder="h" aria-label="Horas">
-      <input data-dv="mi" type="number" min="0" max="59" value="${m%60||''}" placeholder="min" aria-label="Minutos"><input data-dv="data" type="date" value="${esc(d.data||'')}">
+  const dsv=(f.desvios||[]).map(d=>{ return `<div class="fb-row" data-did="${d.id}">
+      <input data-dv="desc" value="${esc(d.desc)}" placeholder="Ex.: Aguardando lavador" list="dlDesv">
+      <select data-dv="tipo">${DV_TIPOS.map(([k,l])=>`<option value="${k}"${(d.tipo||'desvio')===k?' selected':''}>${l}</option>`).join('')}</select>
+      <input data-dv="inicio" type="datetime-local" value="${esc(d.inicio||'')}" aria-label="Início">
+      <input data-dv="fim" type="datetime-local" value="${esc(d.fim||'')}" aria-label="Fim">
+      <span class="count">${hm(dvMin(d))}</span>
       <button class="x" data-dvdel="${d.id}" title="Remover desvio">×</button></div>`; }).join('');
   const pend=(f.pend||[]).map(x=>`<div class="fb-row p" data-pid="${x.id}"><input data-pd="ordem" value="${esc(x.ordem)}" placeholder="Nº da ordem / BL">
       <input data-pd="desc" value="${esc(x.desc)}" placeholder="Descrição"><input data-pd="motivo" value="${esc(x.motivo)}" placeholder="Motivo / próximo passo">
@@ -4273,7 +4279,7 @@ function renderFb(id){
           <div class="fb-calc" id="fbCalc"></div>
           <label class="f" style="margin-top:10px">Observação sobre o desvio de prazo<textarea data-f="obsDesvio" rows="3" placeholder="Ex.: a equipe de terceiros não atuou conforme o cronograma…">${esc(f.obsDesvio)}</textarea></label></div>
         <div class="sec"><h3>Desvios apontados <small>tempo perdido por motivo</small></h3>
-          ${dsv?`<div class="fb-row fb-hdr"><span>Desvio</span><span>h</span><span>min</span><span>Data</span><span></span></div>${dsv}`:'<p class="count">Nenhum desvio apontado.</p>'}
+          ${dsv?`<div class="fb-row fb-hdr"><span>Desvio</span><span>Tipo</span><span>Início</span><span>Fim</span><span>Tempo</span><span></span></div>${dsv}`:'<p class="count">Nenhum desvio apontado.</p>'}
           <div class="atools"><button class="btn lt" data-dvadd>+ Adicionar desvio</button><span class="count" id="fbDvTot"></span></div>
           <datalist id="dlDesv">${desvHist.map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
         <div class="sec"><h3>Ordens consideradas para a parada</h3>
@@ -4304,6 +4310,7 @@ function fbUpdate(c){
   const el=$('fbCalc'); if(el) el.innerHTML=`<span>Previsto <b>${hm(k.plan)}</b> (${hdec(k.plan)})</span><span>Real <b>${hm(k.real)}</b> (${hdec(k.real)})</span>
     <span>Desvio de prazo <b class="${k.desvio>0?'neg':k.desvio!==null?'pos':''}">${sgn(k.desvio)}</b></span>`;
   const t=$('fbDvTot'); if(t) t.textContent=(f.desvios||[]).length?'Total: '+hm(k.totDesv):'';
+  (f.desvios||[]).forEach(d=>{ const el=document.querySelector(`#vFb [data-did="${d.id}"] .count`); if(el) el.textContent=hm(dvMin(d)); });
   const r=$('fbRp'); if(r) r.innerHTML=fbPageHtml(c);
 }
 function fbPageHtml(c){
@@ -4316,10 +4323,11 @@ function fbPageHtml(c){
     tl=`<div class="tlx"><div class="ln"><span>Inicial</span><div class="tr">${bar(f.iniPlan,f.fimPlan,'#4A4F57')}</div></div>
       <div class="ln"><span>Real</span><div class="tr">${bar(f.iniReal,f.fimReal,dvCol(k.desvio))}</div></div>
       <div class="ax">${days.map(d=>`<span style="left:${(d-t0)/T*100}%">${dm(d)}</span>`).join('')}</div></div>`; }
-  const maxD=Math.max(1,...(f.desvios||[]).map(d=>num(d.min)||0));
-  const desv=(f.desvios||[]).length ? `<table><thead><tr><th>Desvio</th><th class="n">Tempo</th><th>Data</th><th style="width:30%"></th></tr></thead><tbody>
-      ${f.desvios.map(d=>`<tr><td>${esc(d.desc)||'–'}</td><td class="n">${hm(num(d.min)||0)}</td><td>${d.data?dmy(parse(d.data)):'–'}</td><td><div class="fbbar"><i style="width:${(num(d.min)||0)/maxD*100}%"></i></div></td></tr>`).join('')}
-      <tr class="tot"><td>Total</td><td class="n">${hm(k.totDesv)}</td><td colspan="2"></td></tr></tbody></table>` : '<p class="fb-note">Nenhum desvio apontado.</p>';
+  const maxD=Math.max(1,...(f.desvios||[]).map(dvMin));
+  const dvPeriodo = d => d.inicio&&d.fim ? `${dmyhm(d.inicio)} – ${dmyhm(d.fim)}` : (d.data?dmy(parse(d.data)):'–');
+  const desv=(f.desvios||[]).length ? `<table><thead><tr><th>Desvio</th><th>Tipo</th><th>Período</th><th class="n">Tempo</th><th style="width:18%"></th></tr></thead><tbody>
+      ${f.desvios.map(d=>`<tr><td>${esc(d.desc)||'–'}</td><td>${dvTipoLbl(d.tipo)}</td><td class="nowrap">${dvPeriodo(d)}</td><td class="n">${hm(dvMin(d))}</td><td><div class="fbbar"><i style="width:${dvMin(d)/maxD*100}%"></i></div></td></tr>`).join('')}
+      <tr class="tot"><td>Total</td><td colspan="2"></td><td class="n">${hm(k.totDesv)}</td><td></td></tr></tbody></table>` : '<p class="fb-note">Nenhum desvio apontado.</p>';
   const ordens=`<table><thead><tr><th>TAG</th><th class="n">Programado</th><th class="n">Executado</th><th class="n">Não executados</th><th class="n">Extra executado</th><th>Po</th><th>OBS</th></tr></thead>
     <tbody><tr><td class="fbtag">${esc(f.tag)}</td><td class="n">${esc(f.prog)}</td><td class="n">${esc(f.exec)}</td><td class="n">${esc(f.naoExec)}</td><td class="n">${esc(f.extra)}</td><td>${esc(f.po)}</td><td>${esc(f.obsOrdens)}</td></tr></tbody></table>`;
   const pend=(f.pend||[]).length ? `<div><h3>Ordens / BLs pendentes <small>${f.pend.length} item(ns)</small></h3><table><thead><tr><th>Ordem / BL</th><th>Descrição</th><th>Motivo / próximo passo</th></tr></thead><tbody>
@@ -4364,9 +4372,10 @@ function fbEmailHtml(c){
     <tr><td style="${td};font-weight:600">Início</td><td style="${td}">${dmyhm(f.iniPlan)}</td><td style="${td}">${dmyhm(f.iniReal)}</td><td style="${tdr};color:${dvCol(k.dIni)}">${sgn(k.dIni)}</td></tr>
     <tr><td style="${td};font-weight:600">Fim</td><td style="${td}">${dmyhm(f.fimPlan)}</td><td style="${td}">${dmyhm(f.fimReal)}</td><td style="${tdr};color:${dvCol(k.dFim)}">${sgn(k.dFim)}</td></tr>
     <tr><td style="${td};font-weight:600">Duração</td><td style="${td}">${hm(k.plan)} (${hdec(k.plan)})</td><td style="${td}">${hm(k.real)} (${hdec(k.real)})</td><td style="${tdr};font-weight:700;color:${dvCol(k.desvio)}">${sgn(k.desvio)}</td></tr></table>`;
-  const desv=(f.desvios||[]).length?`<table style="${TB}"><tr><th style="${th}">Desvios</th><th style="${th}">Tempo</th><th style="${th}">Data</th></tr>
-    ${f.desvios.map(d=>`<tr><td style="${td}">${esc(d.desc)}</td><td style="${tdr}">${hm(num(d.min)||0)}</td><td style="${td}">${d.data?dmy(parse(d.data)):''}</td></tr>`).join('')}
-    <tr><td style="${td};font-weight:700">Total</td><td style="${tdr};font-weight:700">${hm(k.totDesv)}</td><td style="${td}"></td></tr></table>`:p2('Nenhum desvio apontado.');
+  const dvPeriodo2 = d => d.inicio&&d.fim ? `${dmyhm(d.inicio)} – ${dmyhm(d.fim)}` : (d.data?dmy(parse(d.data)):'');
+  const desv=(f.desvios||[]).length?`<table style="${TB}"><tr><th style="${th}">Desvios</th><th style="${th}">Tipo</th><th style="${th}">Período</th><th style="${th}">Tempo</th></tr>
+    ${f.desvios.map(d=>`<tr><td style="${td}">${esc(d.desc)}</td><td style="${td}">${dvTipoLbl(d.tipo)}</td><td style="${td}">${dvPeriodo2(d)}</td><td style="${tdr}">${hm(dvMin(d))}</td></tr>`).join('')}
+    <tr><td style="${td};font-weight:700">Total</td><td style="${td}"></td><td style="${td}"></td><td style="${tdr};font-weight:700">${hm(k.totDesv)}</td></tr></table>`:p2('Nenhum desvio apontado.');
   const ord=`<table style="${TB}"><tr><th style="${th}">TAG</th><th style="${th}">Programado</th><th style="${th}">Executado</th><th style="${th}">Não executados</th><th style="${th}">Extra executado</th><th style="${th}">Po</th><th style="${th}">OBS</th></tr>
     <tr><td style="${td};font-weight:700">${esc(f.tag)}</td><td style="${tdr}">${esc(f.prog)}</td><td style="${tdr}">${esc(f.exec)}</td><td style="${tdr}">${esc(f.naoExec)}</td><td style="${tdr}">${esc(f.extra)}</td><td style="${td}">${esc(f.po)}</td><td style="${td}">${esc(f.obsOrdens)}</td></tr></table>`;
   const pend=(f.pend||[]).length?h('Ordens / BLs pendentes')+`<table style="${TB}"><tr><th style="${th}">Ordem / BL</th><th style="${th}">Descrição</th><th style="${th}">Motivo / próximo passo</th></tr>
@@ -4401,8 +4410,7 @@ $('vFb').addEventListener('input',e=>{
   const c=view.type==='fb'&&findCard(view.id); if(!c||!c.feedback||ro()) return; const f=c.feedback, t=e.target;
   if(t.dataset.f){ f[t.dataset.f]=t.value; }
   else if(t.dataset.dv){ const row=t.closest('[data-did]'), d=f.desvios.find(x=>x.id===row.dataset.did); if(!d) return;
-    if(t.dataset.dv==='h'||t.dataset.dv==='mi'){ const h=num(row.querySelector('[data-dv="h"]').value)||0, mi=num(row.querySelector('[data-dv="mi"]').value)||0; d.min=Math.max(0,Math.round(h*60+mi)); }
-    else d[t.dataset.dv]=t.value; }
+    d[t.dataset.dv]=t.value; }
   else if(t.dataset.pd){ const row=t.closest('[data-pid]'), x=f.pend.find(y=>y.id===row.dataset.pid); if(x) x[t.dataset.pd]=t.value; }
   else return;
   fbSave(c); fbUpdate(c);
@@ -4414,7 +4422,7 @@ $('vFb').addEventListener('click',async e=>{
   if(t.closest('[data-fbsubj]')){ try{ await navigator.clipboard.writeText(fbAssunto(c)); toast('Assunto copiado: '+fbAssunto(c)); }catch(err){ prompt('Copie o assunto:',fbAssunto(c)); } return; }
   if(t.closest('[data-fbpdf]')){ fbPdf(c); return; }
   if(ro()) return;
-  if(t.closest('[data-dvadd]')){ (f.desvios||(f.desvios=[])).push({id:uid(),desc:'',min:0,data:''}); fbSave(c); renderFb(c.id); const l=[...$('vFb').querySelectorAll('[data-dv="desc"]')].pop(); l&&l.focus(); return; }
+  if(t.closest('[data-dvadd]')){ (f.desvios||(f.desvios=[])).push({id:uid(),desc:'',tipo:'desvio',inicio:'',fim:''}); fbSave(c); renderFb(c.id); const l=[...$('vFb').querySelectorAll('[data-dv="desc"]')].pop(); l&&l.focus(); return; }
   const dd=t.closest('[data-dvdel]'); if(dd){ f.desvios=f.desvios.filter(x=>x.id!==dd.dataset.dvdel); fbSave(c); renderFb(c.id); return; }
   if(t.closest('[data-pdadd]')){ (f.pend||(f.pend=[])).push({id:uid(),ordem:'',desc:'',motivo:''}); fbSave(c); renderFb(c.id); const l=[...$('vFb').querySelectorAll('[data-pd="ordem"]')].pop(); l&&l.focus(); return; }
   const pd=t.closest('[data-pddel]'); if(pd){ f.pend=f.pend.filter(x=>x.id!==pd.dataset.pddel); fbSave(c); renderFb(c.id); return; }

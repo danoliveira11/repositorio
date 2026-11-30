@@ -2,6 +2,18 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-11-30 — Desvios do Feedback da parada ganham início/fim com hora e tipo (Desvio ou Atraso)
+
+Pedido: no Feedback da parada, colocar data de início e fim dos desvios (com hora) e indicar se cada um é desvio ou atraso.
+
+- Cada desvio apontado trocou os campos antigos (horas + minutos digitados à parte, e uma data sem hora) por **Início** e **Fim** (data e hora, igual ao cronograma da parada) — o tempo do desvio agora é sempre calculado automaticamente a partir desses dois campos, igual ao desvio de prazo do cronograma. Mostrado ao vivo na tela conforme o usuário digita.
+- Novo campo **Tipo**: Desvio ou Atraso, por item.
+- O relatório (preview, e-mail, PDF) passou a mostrar Tipo e o período (início – fim) de cada desvio, em vez de só uma data.
+- Indicadores (Pareto de motivos, tempo total em desvios, filtro por motivo) e o cálculo do total de desvios no próprio feedback passaram a usar o novo cálculo automático.
+- **Compatibilidade**: desvios lançados antes dessa mudança (só tinham minutos + data, sem hora) continuam mostrando o tempo certo — o cálculo cai para o valor antigo quando não há início/fim. Mas a edição deles agora só é possível preenchendo início/fim; não tem mais como editar só os minutos.
+- Arquivos: `index.html` (`fbNovo`/`fbCalc`/`dvMin`/`DV_TIPOS`, `renderFb`, `fbPageHtml`, `fbEmailHtml`, indicadores em `renderInd`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: adicionei um desvio pelo formulário de verdade (clique em "+ Adicionar desvio", preenchimento real dos campos), confirmei o tempo calculado ao vivo, o total certo com dois desvios, o preview mostrando "Atraso" e o horário, e a leitura correta de um desvio no formato antigo (só minutos + data), sem quebrar nada.
+
 ## 2026-11-24 — Permite agendar mesmo sem componente disponível no parque reserva (com aviso permanente)
 
 Pedido: a trava do parque reserva (TAT), que bloqueia agendar/mover uma troca quando não há componente disponível, estava sem saída além de usar outra data — o usuário precisa poder confirmar o agendamento mesmo assim, mas o aviso de indisponibilidade não pode desaparecer depois.
