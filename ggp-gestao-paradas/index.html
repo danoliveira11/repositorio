@@ -3217,11 +3217,12 @@ function carteiraClassificarPadrao(statusOS){
   return /DISCREP|DESVIO|REPROG/.test(normH(statusOS)) ? 'atencao' : 'pendente';
 }
 function carteiraClassificar(statusOS,statusOM){
+  const cfg=carteiraCfgDoc(), mapa=(cfg&&cfg.map)||{}, k=normH(statusOS);
+  if(mapa[k]) return mapa[k];   // classificação configurada manualmente pro Status OS sempre vale — mesmo que o Status OM diga "Encerrado" ou "Cancelado"
   const om=normH(statusOM);
   if(/ENCERRAD/.test(om)) return 'ok';
   if(/CANCELAD/.test(om)) return 'cancelada';
-  const cfg=carteiraCfgDoc(), mapa=(cfg&&cfg.map)||{}, k=normH(statusOS);
-  return mapa[k]||carteiraClassificarPadrao(statusOS);
+  return carteiraClassificarPadrao(statusOS);
 }
 function carteiraOSsVistos(){   // status OS distintos já vistos na carteira geral, para a tela de configuração
   const m=new Map();
@@ -3281,7 +3282,7 @@ function renderCarteira(){
     </div>
     <div class="sec"><details class="mat-det" data-pkey="ctcfg"${detOpen('ctcfg',false)?' open':''}><summary>Configurar classificação dos status (${osList.length} status de OS vistos)</summary>
       <div class="mat-infob">
-        <p>Define como cada <b>Status OS</b> vira OK / Atenção / Pendente / Cancelada no DE-PARA das paradas. Regra fixa, que não depende daqui: se o <b>Status OM</b> tiver "Encerrado" conta sempre como <b>OK</b>; se tiver "Cancelado", conta sempre como <b>Cancelada</b> — só o que sobra passa pela tabela abaixo.</p>
+        <p>Define como cada <b>Status OS</b> vira OK / Atenção / Pendente / Cancelada no DE-PARA das paradas. A classificação escolhida aqui pra um Status OS sempre vale, mesmo que o <b>Status OM</b> diga "Encerrado" ou "Cancelado". Só Status OS que <b>não</b> estão na tabela abaixo (ainda não classificados manualmente) seguem a regra automática: Status OM com "Encerrado" → <b>OK</b>; com "Cancelado" → <b>Cancelada</b>; o resto, pelo padrão automático.</p>
         ${osList.length?`<div class="twrap"><table><thead><tr><th>Status OS</th><th>Classificação</th></tr></thead><tbody>${
           osList.map(([k,label])=>`<tr class="nolink"><td>${esc(label)}</td><td><select class="ct-cfgsel" data-stos="${esc(k)}">${Object.entries(CT_BUCKET).filter(([bk])=>bk!=='nao_encontrada').map(([bk,b])=>`<option value="${bk}" ${(mapa[k]||carteiraClassificarPadrao(label))===bk?'selected':''}>${b.l}</option>`).join('')}</select></td></tr>`).join('')
         }</tbody></table></div><div class="atools" style="margin-top:10px"><button class="btn primary" data-ctgcfg>Salvar classificação</button></div>`

@@ -2,6 +2,16 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-11-30 — A classificação configurada do Status OS agora sempre vale no DE-PARA (antes, Status OM "Encerrado"/"Cancelado" sobrepunha)
+
+Pedido: uma OS com Status OS "9. Ag. Expedição" (configurado como Pendente na tela de classificação) estava aparecendo como "OK" — o usuário apontou que tem que obedecer a classificação feita no site.
+
+- **Causa**: a regra de que Status OM contendo "Encerrado"/"Cancelado" classifica sempre como OK/Cancelada era fixa e vinha **antes** da classificação configurada manualmente por Status OS — ou seja, mesmo que o usuário tivesse classificado "9. Ag. Expedição" como Pendente, um Status OM "Encerrado" (comum no SAP mesmo quando a peça ainda não foi despachada) sobrepunha essa escolha.
+- **Correção**: invertida a ordem. Agora, se o Status OS tiver uma classificação configurada na tela "Configurar classificação dos status", ela **sempre** vale — a regra automática por Status OM só entra pra Status OS que ainda não foram classificados manualmente.
+- Texto da própria tela de configuração atualizado pra explicar a nova ordem.
+- Arquivo: `index.html` (`carteiraClassificar`, texto de `renderCarteira`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: reproduzi o caso (OS com Status OM "Encerrado" e Status OS "9. Ag. Expedição") — antes de configurar, dava OK (regra automática); depois de configurar "Ag. Expedição" como Pendente pela tela de verdade (clique real no select + Salvar classificação), o DE-PARA passou a respeitar Pendente mesmo com o Status OM "Encerrado".
+
 ## 2026-11-30 — Corrige DE-PARA errado por OS duplicada na Carteira Geral
 
 Pedido: o usuário reportou uma OS do Backlog de aplicação classificada como "OK" quando deveria estar "Pendente" — suspeita de erro na classificação dos status.
