@@ -2,6 +2,16 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-11-30 — Corrige DE-PARA errado por OS duplicada na Carteira Geral
+
+Pedido: o usuário reportou uma OS do Backlog de aplicação classificada como "OK" quando deveria estar "Pendente" — suspeita de erro na classificação dos status.
+
+- **Causa**: a Carteira Geral permitia a mesma OS ficar lançada mais de uma vez pra uma mesma frota (cadastro manual duplicado, ou reimportação de planilha em modo "adicionar" sem checar se a OS já existia). O DE-PARA (`carteiraDePara`) pegava sempre o **primeiro** registro encontrado pra aquela OS — se essa fosse uma entrada antiga (ex.: de uma importação anterior, já com Status OM "Encerrado"), o status real e mais atual (de uma entrada posterior, ainda em aberto) era ignorado.
+- **Correção**: `carteiraDePara` agora, quando há mais de um registro pra mesma OS+frota, usa sempre o de `atualizado` mais recente. Além disso, pra impedir que o problema continue crescendo: criar uma OS manualmente com número já existente na mesma frota agora é bloqueado (pede pra editar a existente); e reimportar planilha em modo "adicionar" passou a atualizar o registro existente da OS em vez de duplicar.
+- **Aviso visual**: a tela da Carteira Geral agora detecta e destaca (com um aviso no topo e as linhas marcadas) qualquer OS ainda duplicada na frota selecionada, pra o Editor/Dono poder excluir a repetição antiga manualmente — a correção automática já evita o status errado, mas o dado duplicado em si só se resolve excluindo.
+- Arquivos: `index.html` (`carteiraAchados`/`carteiraDePara`, `renderCarteira`, `$('ctgSave').onclick`, import por planilha da Carteira Geral). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: reproduzi o cenário exato (duas entradas da mesma OS, uma antiga "Encerrado"/OK e uma nova ainda em aberto) e confirmei que o DE-PARA passa a dar o status correto (Pendente); confirmei o aviso e o destaque na tela da Carteira Geral; confirmei que criar uma OS manual duplicada é bloqueado; e que reimportar uma planilha com uma OS já existente atualiza em vez de duplicar.
+
 ## 2026-11-30 — Desvios do Feedback da parada ganham início/fim com hora e tipo (Desvio ou Atraso)
 
 Pedido: no Feedback da parada, colocar data de início e fim dos desvios (com hora) e indicar se cada um é desvio ou atraso.

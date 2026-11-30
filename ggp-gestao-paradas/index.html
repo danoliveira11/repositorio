@@ -610,6 +610,7 @@ td.mid{min-width:180px}
 .tbl-ac td.num small{font-weight:400;color:var(--muted);white-space:nowrap}
 .grp td{background:var(--surface-2);font-weight:600;cursor:default;font-size:13px;color:var(--muted)}
 .empty-row td{color:var(--muted);text-align:center;cursor:default;padding:18px}
+tr.ctg-dup td{background:color-mix(in srgb,var(--pend) 10%,transparent)}
 
 /* Farol e status das ações (regras da planilha) */
 .farol{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;font-size:13px;font-weight:700;color:#fff}
@@ -3227,11 +3228,16 @@ function carteiraOSsVistos(){   // status OS distintos já vistos na carteira ge
   carteiraGeralAll().filter(x=>!x.cfg).forEach(x=>{ const k=normH(x.statusOS); if(k&&!m.has(k)) m.set(k,String(x.statusOS||'').trim()); });
   return [...m.entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt'));
 }
-function carteiraDePara(osNum,frota){
+function carteiraAchados(osNum,frota){   // todos os registros da Carteira Geral pra essa OS+frota (pode haver duplicata de importações antigas)
   const num=normH(osNum);
-  if(!num) return {bucket:'',statusOS:'',statusOM:''};
-  const achado=carteiraGeralAll().find(x=>!x.cfg&&x.frota===frota&&normH(x.os)===num);
-  if(!achado) return {bucket:'nao_encontrada',statusOS:'',statusOM:''};
+  if(!num) return [];
+  return carteiraGeralAll().filter(x=>!x.cfg&&x.frota===frota&&normH(x.os)===num);
+}
+function carteiraDePara(osNum,frota){
+  const achs=carteiraAchados(osNum,frota);
+  if(!achs.length) return {bucket:'nao_encontrada',statusOS:'',statusOM:''};
+  // com duplicata (mesma OS lançada/importada mais de uma vez), usa sempre a mais recente — nunca a primeira encontrada
+  const achado=achs.length>1?achs.reduce((a,b)=>(b.atualizado||'')>(a.atualizado||'')?b:a):achs[0];
   return {bucket:carteiraClassificar(achado.statusOS,achado.statusOM),statusOS:achado.statusOS||'',statusOM:achado.statusOM||''};
 }
 function carteiraBadge(dp){
@@ -3254,7 +3260,9 @@ function renderCarteira(){
   if(!podeGerenciar()){ $('vCarteira').innerHTML='<p class="empty">Somente Editor e Dono acessam a Carteira Geral.</p>'; return; }
   const all=carteiraGeralAll().filter(x=>!x.cfg);
   const itens=all.filter(x=>x.frota===ctF.frota).sort((a,b)=>String(a.os||'').localeCompare(String(b.os||''),'pt'));
-  const rows=itens.map(x=>`<tr data-ctg="${x.id}"><td class="nowrap"><b>${esc(x.os)}</b></td><td>${esc(x.statusOS||'')}</td><td>${esc(x.statusOM||'')}</td><td>${esc(x.desc||'')}</td></tr>`).join('');
+  const dupCont={}; itens.forEach(x=>{ const k=normH(x.os); dupCont[k]=(dupCont[k]||0)+1; });
+  const dupKeys=Object.keys(dupCont).filter(k=>dupCont[k]>1);
+  const rows=itens.map(x=>`<tr data-ctg="${x.id}"${dupKeys.includes(normH(x.os))?' class="ctg-dup"':''}><td class="nowrap"><b>${esc(x.os)}</b>${dupKeys.includes(normH(x.os))?' <span class="ast a-VENCIDO" title="Essa OS está lançada mais de uma vez nesta frota">duplicada</span>':''}</td><td>${esc(x.statusOS||'')}</td><td>${esc(x.statusOM||'')}</td><td>${esc(x.desc||'')}</td></tr>`).join('');
   const osList=carteiraOSsVistos(), cfg=carteiraCfgDoc(), mapa=(cfg&&cfg.map)||{};
   $('vCarteira').innerHTML=`
     <div class="vhead"><h2>Carteira Geral<small>OS de cada equipamento, para o DE-PARA automático da Carteira de Backlog das paradas</small></h2>
@@ -3267,6 +3275,7 @@ function renderCarteira(){
         <span style="flex:1"></span>
         <span class="count">${itens.length} OS de ${esc(ctF.frota)}</span>
       </div>
+      ${dupKeys.length?`<p class="mat-av">${dupKeys.length} número(s) de OS lançado(s) mais de uma vez em ${esc(ctF.frota)} (destacados abaixo) — o DE-PARA usa sempre a entrada mais recente, mas o ideal é abrir cada uma e excluir a repetição antiga.</p>`:''}
       <div class="twrap"><table><thead><tr><th>OS</th><th>Status OS</th><th>Status OM</th><th>Descrição</th></tr></thead>
         <tbody>${rows||`<tr class="empty-row"><td colspan="4">Nenhuma OS cadastrada para ${esc(ctF.frota)} ainda.</td></tr>`}</tbody></table></div>
     </div>
@@ -3307,6 +3316,8 @@ $('ctgCancel').onclick=()=>ctgdlg.close();
 $('ctgSave').onclick=()=>{
   const frota=$('ctg_frota').value, os=$('ctg_os').value.trim(), statusOS=$('ctg_stos').value.trim(), statusOM=$('ctg_stom').value.trim(), desc=$('ctg_desc').value.trim();
   if(!os){ $('ctgErr').textContent='Informe o número da OS.'; return; }
+  if(carteiraGeralAll().some(x=>x!==ctgEdit&&!x.cfg&&x.frota===frota&&normH(x.os)===normH(os))){
+    $('ctgErr').textContent='Já existe uma OS com esse número nessa frota. Edite a existente em vez de criar outra.'; return; }
   const it=ctgEdit||{id:uid()};
   Object.assign(it,{frota,os,statusOS,statusOM,desc,atualizado:new Date().toISOString()});
   if(!ctgEdit) carteiraGeralAll().push(it);
@@ -3344,9 +3355,15 @@ $('ctIn').onchange=e=>{
         else return;
       }
       if(modo==='substituir') state.carteiraGeral=carteiraGeralAll().filter(x=>x.cfg||!frotas.includes(x.frota));
-      state.carteiraGeral.push(...itens);
-      log(null,'Carteira Geral',`${frotas.join(', ')}: ${itens.length} OS ${modo==='adicionar'?'adicionadas':'importadas'} da planilha ${f.name}`);
-      save(); refresh(); toast(`${itens.length} OS ${modo==='adicionar'?'adicionadas':'importadas'}.`);
+      let atualizadas=0;
+      if(modo==='adicionar'){
+        itens.forEach(novo=>{ const ex=carteiraGeralAll().find(x=>!x.cfg&&x.frota===novo.frota&&normH(x.os)===normH(novo.os));
+          if(ex){ Object.assign(ex,{statusOS:novo.statusOS,statusOM:novo.statusOM,desc:novo.desc,atualizado:novo.atualizado}); atualizadas++; }
+          else state.carteiraGeral.push(novo); });
+      } else state.carteiraGeral.push(...itens);
+      const novasN=itens.length-atualizadas;
+      log(null,'Carteira Geral',`${frotas.join(', ')}: ${novasN} OS ${modo==='adicionar'?'adicionadas':'importadas'}${atualizadas?` e ${atualizadas} atualizadas (OS repetida na planilha)`:''} da planilha ${f.name}`);
+      save(); refresh(); toast(atualizadas?`${novasN} OS adicionadas, ${atualizadas} atualizadas (já existiam).`:`${itens.length} OS ${modo==='adicionar'?'adicionadas':'importadas'}.`);
     }catch(err){ toast(err.message||'Não foi possível ler a planilha.'); } };
   r.readAsArrayBuffer(f);
 };
