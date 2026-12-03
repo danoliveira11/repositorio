@@ -2,6 +2,15 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-03 — Redeploy da Edge Function `acao-responsavel` (anexo do responsável falhando pra quem está só na lista de vários responsáveis)
+
+Pedido: o Bruno, responsável por uma ação, não conseguia anexar arquivo nela.
+
+- **Causa**: o código-fonte de `acao-responsavel` (`supabase/functions/acao-responsavel/index.ts`) já reconhece tanto o campo antigo `respId` (um só responsável) quanto o novo `respIds` (lista, vários responsáveis por ação) — igual ao cliente. Mas a versão **publicada** no Supabase estava desatualizada, de antes da migração pra múltiplos responsáveis: só reconhecia `respId`, então qualquer responsável que só estivesse em `respIds` (como o Bruno) tomava 403 ao tentar pegar a signed upload URL ou confirmar o anexo — o anexo nem chegava a ser enviado.
+- **Correção**: refeito o deploy da função com o código-fonte atual (sem nenhuma mudança de código — só sincronizar o que já estava certo no repositório com o que está rodando em produção).
+- **Lição**: toda vez que o código de uma Edge Function mudar no repositório, ela precisa ser redeployada (`npx supabase functions deploy <nome>` — ver seção "Edge Functions" do `CLAUDE.md`); se isso for esquecido numa sessão, o bug só aparece bem depois, de forma só prática (alguém específico não consegue fazer algo), sem nenhum erro visível no código-fonte.
+- Edge Function: `acao-responsavel` (redeploy, sem mudança de código). Sem mudança de `index.html`/schema.
+
 ## 2026-11-30 — A classificação configurada do Status OS agora sempre vale no DE-PARA (antes, Status OM "Encerrado"/"Cancelado" sobrepunha)
 
 Pedido: uma OS com Status OS "9. Ag. Expedição" (configurado como Pendente na tela de classificação) estava aparecendo como "OK" — o usuário apontou que tem que obedecer a classificação feita no site.
