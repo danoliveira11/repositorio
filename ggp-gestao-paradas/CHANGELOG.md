@@ -2,6 +2,16 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-03 — Nome digitado em "Responsável" vincula sozinho ao usuário do sistema correspondente
+
+Pedido: o Bruno continuou sem conseguir anexar numa ação da CA114 mesmo depois do redeploy da Edge Function (entrada anterior). O usuário sugeriu que o campo Responsável devia atrelar automaticamente a um usuário cadastrado, pra já liberar o acesso sozinho.
+
+- **Causa real** (iniciou duas entradas atrás, mas só ficou clara agora): o campo "Responsável" (texto livre) e a lista "Responsável (usuário do sistema)" (checkboxes, que geram `respIds` — o que realmente dá acesso) são preenchidos de forma independente. É possível digitar um nome no texto livre sem marcar a caixinha da pessoa — a ação mostra o nome normalmente, mas `respIds` fica vazio e `podeResp()` nega acesso. Foi exatamente o caso: "Bruno" estava só no texto, nunca tinha sido marcado na lista.
+- **Correção**: o texto livre e a lista de checkboxes agora ficam sincronizados nos dois sentidos. Digitar (ou já ter digitado) o nome de alguém cadastrado marca sozinha a caixa correspondente — sem precisar abrir a lista manualmente — liberando o acesso daquela pessoa. Isso acontece: (a) toda vez que a ação é aberta pra edição (silencioso, corrige sozinho ações antigas com esse problema assim que alguém abrir e salvar de novo) e (b) sempre que o campo de texto perde o foco depois de editado (com um aviso). Nomes que não batem com nenhum usuário cadastrado (terceirizados, por exemplo) continuam no texto normalmente, sem serem mexidos. Desmarcar uma caixa também tira o nome do texto.
+- Arquivos: `index.html` (`respSincroniza`, `openAc`, listeners de `#aRespList`/`#aResp`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: reproduzi o cenário exato (ação com "Bruno Silva" só no texto livre, `respIds` vazio, sem acesso) e confirmei que simplesmente abrir a ação já marca a caixa dele sozinha, e que salvar (sem mexer em mais nada) já dá acesso; testei também digitar nomes novos e um nome externo não cadastrado, que fica intacto no texto.
+- **Ação imediata pro Bruno**: abra a ação da CA114 onde ele está como responsável e clique em Salvar (não precisa mudar nada) — isso já vincula o acesso dele.
+
 ## 2026-12-03 — Redeploy da Edge Function `acao-responsavel` (anexo do responsável falhando pra quem está só na lista de vários responsáveis)
 
 Pedido: o Bruno, responsável por uma ação, não conseguia anexar arquivo nela.
