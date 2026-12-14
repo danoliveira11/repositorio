@@ -289,7 +289,7 @@ body.ro .gt-rs{display:none}
 .anx-info{flex:1;min-width:0}.anx-info b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anx-info span{font-size:12px;color:var(--muted)}
 .anx-drop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border:1.5px dashed var(--line);border-radius:12px;padding:12px}
 .anx-drop.over{border-color:var(--ok);background:var(--surface-2)}
-body.ro .anx-drop,body.ro [data-anxdel],body.ro #aAnx{display:none!important}
+body.ro #aAnx{display:none!important}
 .igal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .ith{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:zoom-in;background:var(--surface-2);transition:transform .15s,box-shadow .15s}
 .ith:hover{transform:translateY(-2px);box-shadow:0 10px 18px -12px rgba(0,0,0,.5)}
@@ -4089,7 +4089,7 @@ function renderAnx(){
   const podeEnviar = !ro()||podeResp(a);
   $('anxTitle').textContent=`Anexos da ação ${c.acoes.indexOf(a)+1} – ${c.frota}`;
   $('anxAcao').textContent=a.acao||'';
-  $('anxDrop').hidden=!podeEnviar;
+  $('anxDrop').hidden=!podeEnviar; $('anxDrop').style.display=podeEnviar?'':'none';
   $('anxList').innerHTML = l.length ? l.map(x=>{ const podeExcluir = !ro()||x.uid===myId;
     return `<div class="anx-row"><span class="anx-ext">${esc((extOf(x.nome)||'arq').toUpperCase())}</span>
       <div class="anx-info"><b title="${esc(x.nome)}">${esc(x.nome)}</b><span>${x.tam?fmtTam(x.tam)+' · ':''}enviado em ${fmtTs(x.ts)}${x.uid?' por '+esc(nameOf(x.uid)):''}</span></div>
