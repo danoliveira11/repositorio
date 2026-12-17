@@ -1,6 +1,6 @@
 # Mapa de Campanhas – Frota 794AC / 793F (S11D)
 
-> Leia antes de mexer no app. Registre mudanças relevantes em `CHANGELOG.md`.
+> **Regra do projeto (Daniel):** leia este arquivo e o `CHANGELOG.md` antes de mexer no app, em vez de ler o código inteiro. A cada alteração: atualize este arquivo (se mudou estrutura, dados ou regras), acrescente uma entrada no `CHANGELOG.md` e faça commit com mensagem descritiva. O histórico do git é o registro das atualizações.
 
 ## O que é
 App web (celular e PC) para gerir as campanhas de melhoria/inspeção da frota: mapa visual TAG × campanha, % de conclusão, registro por TAG (status, data, OS/OM, responsável, observação, campos extras, fotos antes/depois, histórico), cadastro de campanhas e frota, papéis de usuário e relatório em PDF (jsPDF + autotable, gerado no navegador).
@@ -27,6 +27,17 @@ Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.j
 - `campanhas.meu_papel()`: dono do GGP → `admin`; outro usuário com perfil no GGP → `campanhas.papeis.papel` ou `leitor` por padrão; sem perfil → sem acesso.
 - admin: campanhas, frota, papéis, excluir. tecnico: grava `registros` e fotos. leitor: só lê e exporta PDF.
 - Criar login novo: só o Dono, pela aba Usuários (chama a Edge Function `admin-users` do GGP, que cria o usuário como `viewer` no GGP) e depois define o papel aqui.
+
+## Mapa do código (`index.html`, ~540 linhas)
+Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- nome ---------- */`. Ache com `grep -n "^/\* ----------\|^function \|^async function " index.html` e leia só o trecho necessário.
+- **Topo do script**: `ST` (status), `SV`/`RGB` (cores), `PAP` (papéis), `S` (estado global: `camps`, `equip`, `usr`, `role`, filtros), `CONFIG` (URL/anon key do Supabase, `DOMINIO_LOGIN`, `BUCKET`), `DBX(t)` = `sb.schema('campanhas').from(t)`, helpers `esc`, `fmtD`, `today`, `can('admin'|'edit')`, `stats(c)` (contagem e %), `signAll(paths)` (signed URLs das fotos; `<img data-p>` é preenchida depois).
+- **views**: `route()` (hash: `#painel`, `#campanhas`, `#c-<id>`, `#frota`, `#usuarios`), `render()`, `vPainel` (KPIs + mapa TAG × campanha + barras), `vCamps` (cards), `vCamp` (detalhe e tabela por TAG), `vFrota`, `vUsers` (papéis; criar login só para dono via Edge Function `admin-users` do GGP).
+- **registro (tag)**: `openReg(cid,tag)` abre `#dlgReg`; `segDraw` (botões de status), `fotoDraw`/`addFotos`/`shrink` (fotos → bucket), `saveReg` (upsert em `registros`, acrescenta `h[]`, apaga do bucket fotos removidas).
+- **campanha (cadastro)**: `openCamp`/`saveCamp` (upsert em `campanhas`, insere/apaga linhas de `registros` conforme TAGs marcadas). Campos extras: textarea, uma linha por campo, sufixo `:n` = número.
+- **frota**: `openEq`/`saveEq`.
+- **PDF**: `exportPdf(id)` carrega jsPDF sob demanda; capa, barra de %, tabela colorida por status, páginas de fotos antes/depois (`imgData` reduz para 1000 px).
+- **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).
+- **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, calcula `S.role`), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
 
 ## Validar sintaxe antes de publicar
 ```
