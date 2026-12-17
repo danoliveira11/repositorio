@@ -143,6 +143,8 @@ Preenchido por Editor/Dono após a parada (`renderFb`/`fbSecHtml`, `c.feedback`)
 
 **Campos antigos (antes de `inicio`/`fim` existirem)**: um desvio criado antes dessa mudança só tem `min` (minutos, digitado em dois campos h/min que não existem mais na tela) e `data` (data sem hora) — sem `inicio`/`fim`/`tipo`. `dvMin(d)` cai pro `d.min` antigo quando não há `inicio`/`fim`; os textos que mostram o período (`dvPeriodo`/`dvPeriodo2`, no preview e no e-mail) caem pro `d.data` (só a data, sem hora) nesse caso. **Limitação conhecida**: a tela de edição não tem mais campo pra digitar `min`/`data` diretamente — um desvio antigo só ganha `inicio`/`fim` de verdade se o usuário preencher esses campos manualmente (o que então passa a valer, e os campos antigos ficam mortos no documento, sem serem mais lidos).
 
+Seção "Ordens consideradas para a parada" (`.fb-3`, perto de `f.tag`/`f.prog`): `f.p0` é a contagem de **backlogs P0** — os backlogs que aparecem na inspeção feita *antes* de trocar o componente (distinto do campo `f.po`, que já existia e é outra coisa). Aparece como card de destaque no relatório (`rp-kpis` em `fbPageHtml`, junto com Duração prevista/real, Desvio de prazo, Desvios apontados, Ordens executadas, Extra executado — `.fbp .rp-kpis` tem que ter `grid-template-columns` com o mesmo número de colunas que a quantidade de `kp(...)` ali, hoje 7) e como coluna na tabela de Ordens, tanto no preview/PDF quanto no HTML de e-mail (`fbEmailHtml`). Ao adicionar um novo card nessa linha de KPIs, sempre atualize esse `grid-template-columns` junto.
+
 ## Convenções do código
 
 - Sem build: edite `index.html` direto, nenhum passo de compilação.

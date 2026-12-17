@@ -448,7 +448,7 @@ details summary{cursor:pointer;font-weight:600}
 .fbp{height:auto!important;min-height:1123px}
 .fbp .fb-body{padding:16px 32px 10px;display:flex;flex-direction:column;gap:14px;flex:1}
 .fbp .fb-msg{font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:#2A2E33}
-.fbp .rp-kpis{grid-template-columns:repeat(6,1fr);padding:0}
+.fbp .rp-kpis{grid-template-columns:repeat(7,1fr);padding:0}
 .fbp .rk b{font-size:15px;padding-left:7px;margin-right:13px}
 .fbp .rk::after{display:none}
 .fb-form .sec>textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--surface-2);border-radius:6px;padding:7px 9px;color:var(--ink);font-size:14px}
@@ -4245,7 +4245,7 @@ $('raSave').onclick=async()=>{
 /* ---------- Feedback da parada (preenchido por Editor/Dono após a parada; gera o relatório para e-mail) ---------- */
 const FB_MSG='Boa tarde, prezados!\n\nSegue o feedback da parada, com a aderência final da programação, os desvios apontados e o resumo das ordens consideradas para a parada.';
 function fbNovo(c){ return {msg:FB_MSG,iniPlan:c.inicio||'',fimPlan:c.termino||'',iniReal:'',fimReal:'',obsDesvio:'',desvios:[],
-  tag:c.frota,prog:'',exec:'',naoExec:'',extra:'',po:'',obsOrdens:'',pend:[],obs:'',status:'rascunho'}; }
+  tag:c.frota,prog:'',exec:'',naoExec:'',extra:'',po:'',p0:'',obsOrdens:'',pend:[],obs:'',status:'rascunho'}; }
 const fbMin = (a,b) => { const x=parseDT(a), y=parseDT(b); return x&&y&&y>x ? (y-x)/6e4 : null; };
 const DV_TIPOS=[['desvio','Desvio'],['atraso','Atraso']];
 const dvTipoLbl = t => (DV_TIPOS.find(([k])=>k===t)||DV_TIPOS[0])[1];
@@ -4322,7 +4322,8 @@ function renderFb(id){
           <datalist id="dlDesv">${desvHist.map(d=>`<option value="${esc(d)}">`).join('')}</datalist></div>
         <div class="sec"><h3>Ordens consideradas para a parada</h3>
           <div class="fb-3"><label class="f">TAG<input data-f="tag" value="${esc(f.tag)}"></label><label class="f">Programado<input type="number" min="0" data-f="prog" value="${esc(f.prog)}"></label><label class="f">Executado<input type="number" min="0" data-f="exec" value="${esc(f.exec)}"></label>
-            <label class="f">Não executados<input type="number" min="0" data-f="naoExec" value="${esc(f.naoExec)}"></label><label class="f">Extra executado<input type="number" min="0" data-f="extra" value="${esc(f.extra)}"></label><label class="f">Po<input data-f="po" value="${esc(f.po)}"></label></div>
+            <label class="f">Não executados<input type="number" min="0" data-f="naoExec" value="${esc(f.naoExec)}"></label><label class="f">Extra executado<input type="number" min="0" data-f="extra" value="${esc(f.extra)}"></label><label class="f">Po<input data-f="po" value="${esc(f.po)}"></label>
+            <label class="f">P0 <small>backlogs gerados na inspeção antes de trocar o componente</small><input type="number" min="0" data-f="p0" value="${esc(f.p0)}"></label></div>
           <label class="f" style="margin-top:10px">OBS<input data-f="obsOrdens" value="${esc(f.obsOrdens)}" placeholder="Ex.: 12 ordens de seguimento do motor"></label></div>
         <div class="sec"><h3>Ordens / BLs pendentes <small>o que ficou para depois</small></h3>
           ${pend||'<p class="count">Nenhuma pendência registrada.</p>'}
@@ -4366,8 +4367,8 @@ function fbPageHtml(c){
   const desv=(f.desvios||[]).length ? `<table><thead><tr><th>Desvio</th><th>Tipo</th><th>Período</th><th class="n">Tempo</th><th style="width:18%"></th></tr></thead><tbody>
       ${f.desvios.map(d=>`<tr><td>${esc(d.desc)||'–'}</td><td>${dvTipoLbl(d.tipo)}</td><td class="nowrap">${dvPeriodo(d)}</td><td class="n">${hm(dvMin(d))}</td><td><div class="fbbar"><i style="width:${dvMin(d)/maxD*100}%"></i></div></td></tr>`).join('')}
       <tr class="tot"><td>Total</td><td colspan="2"></td><td class="n">${hm(k.totDesv)}</td><td></td></tr></tbody></table>` : '<p class="fb-note">Nenhum desvio apontado.</p>';
-  const ordens=`<table><thead><tr><th>TAG</th><th class="n">Programado</th><th class="n">Executado</th><th class="n">Não executados</th><th class="n">Extra executado</th><th>Po</th><th>OBS</th></tr></thead>
-    <tbody><tr><td class="fbtag">${esc(f.tag)}</td><td class="n">${esc(f.prog)}</td><td class="n">${esc(f.exec)}</td><td class="n">${esc(f.naoExec)}</td><td class="n">${esc(f.extra)}</td><td>${esc(f.po)}</td><td>${esc(f.obsOrdens)}</td></tr></tbody></table>`;
+  const ordens=`<table><thead><tr><th>TAG</th><th class="n">Programado</th><th class="n">Executado</th><th class="n">Não executados</th><th class="n">Extra executado</th><th>Po</th><th class="n">P0</th><th>OBS</th></tr></thead>
+    <tbody><tr><td class="fbtag">${esc(f.tag)}</td><td class="n">${esc(f.prog)}</td><td class="n">${esc(f.exec)}</td><td class="n">${esc(f.naoExec)}</td><td class="n">${esc(f.extra)}</td><td>${esc(f.po)}</td><td class="n">${esc(f.p0)}</td><td>${esc(f.obsOrdens)}</td></tr></tbody></table>`;
   const pend=(f.pend||[]).length ? `<div><h3>Ordens / BLs pendentes <small>${f.pend.length} item(ns)</small></h3><table><thead><tr><th>Ordem / BL</th><th>Descrição</th><th>Motivo / próximo passo</th></tr></thead><tbody>
       ${f.pend.map(x=>`<tr><td class="fbtag">${esc(x.ordem)}</td><td>${esc(x.desc)}</td><td>${esc(x.motivo)}</td></tr>`).join('')}</tbody></table></div>` : '';
   const kp=(lbl,val,col)=>`<div class="rk" style="--c:${col}"><b>${val}</b><span>${lbl}</span></div>`;
@@ -4378,7 +4379,7 @@ function fbPageHtml(c){
     <div class="fb-body">
       ${f.msg?`<div class="fb-msg">${esc(f.msg)}</div>`:''}
       <div class="rp-kpis">${kp('Duração prevista',hm(k.plan),'#4A4F57')}${kp('Duração real',hm(k.real),'#1D1F22')}${kp('Desvio de prazo',sgn(k.desvio),dvCol(k.desvio))}
-        ${kp('Desvios apontados',hm(k.totDesv),'#D3392A')}${kp('Ordens executadas',(f.exec!==''?f.exec:'–')+' / '+(f.prog!==''?f.prog:'–'),'#2E9E4F')}${kp('Extra executado',f.extra!==''?f.extra:'–','#E8891C')}</div>
+        ${kp('Desvios apontados',hm(k.totDesv),'#D3392A')}${kp('Ordens executadas',(f.exec!==''?f.exec:'–')+' / '+(f.prog!==''?f.prog:'–'),'#2E9E4F')}${kp('Extra executado',f.extra!==''?f.extra:'–','#E8891C')}${kp('Backlogs P0',f.p0!==''?f.p0:'–','#8B5CC2')}</div>
       <div><h3>Aderência da programação</h3>
         <div class="cr-grid">
           <div class="cr"><div class="k">Cronograma inicial</div><div class="r"><span>Início</span><b>${dmyhm(f.iniPlan)}</b></div><div class="r"><span>Fim</span><b>${dmyhm(f.fimPlan)}</b></div><div class="r"><span>Duração</span><b>${hm(k.plan)} · ${hdec(k.plan)}</b></div></div>
@@ -4414,8 +4415,8 @@ function fbEmailHtml(c){
   const desv=(f.desvios||[]).length?`<table style="${TB}"><tr><th style="${th}">Desvios</th><th style="${th}">Tipo</th><th style="${th}">Período</th><th style="${th}">Tempo</th></tr>
     ${f.desvios.map(d=>`<tr><td style="${td}">${esc(d.desc)}</td><td style="${td}">${dvTipoLbl(d.tipo)}</td><td style="${td}">${dvPeriodo2(d)}</td><td style="${tdr}">${hm(dvMin(d))}</td></tr>`).join('')}
     <tr><td style="${td};font-weight:700">Total</td><td style="${td}"></td><td style="${td}"></td><td style="${tdr};font-weight:700">${hm(k.totDesv)}</td></tr></table>`:p2('Nenhum desvio apontado.');
-  const ord=`<table style="${TB}"><tr><th style="${th}">TAG</th><th style="${th}">Programado</th><th style="${th}">Executado</th><th style="${th}">Não executados</th><th style="${th}">Extra executado</th><th style="${th}">Po</th><th style="${th}">OBS</th></tr>
-    <tr><td style="${td};font-weight:700">${esc(f.tag)}</td><td style="${tdr}">${esc(f.prog)}</td><td style="${tdr}">${esc(f.exec)}</td><td style="${tdr}">${esc(f.naoExec)}</td><td style="${tdr}">${esc(f.extra)}</td><td style="${td}">${esc(f.po)}</td><td style="${td}">${esc(f.obsOrdens)}</td></tr></table>`;
+  const ord=`<table style="${TB}"><tr><th style="${th}">TAG</th><th style="${th}">Programado</th><th style="${th}">Executado</th><th style="${th}">Não executados</th><th style="${th}">Extra executado</th><th style="${th}">Po</th><th style="${th}">P0</th><th style="${th}">OBS</th></tr>
+    <tr><td style="${td};font-weight:700">${esc(f.tag)}</td><td style="${tdr}">${esc(f.prog)}</td><td style="${tdr}">${esc(f.exec)}</td><td style="${tdr}">${esc(f.naoExec)}</td><td style="${tdr}">${esc(f.extra)}</td><td style="${td}">${esc(f.po)}</td><td style="${tdr}">${esc(f.p0)}</td><td style="${td}">${esc(f.obsOrdens)}</td></tr></table>`;
   const pend=(f.pend||[]).length?h('Ordens / BLs pendentes')+`<table style="${TB}"><tr><th style="${th}">Ordem / BL</th><th style="${th}">Descrição</th><th style="${th}">Motivo / próximo passo</th></tr>
     ${f.pend.map(x=>`<tr><td style="${td};font-weight:600">${esc(x.ordem)}</td><td style="${td}">${esc(x.desc)}</td><td style="${td}">${esc(x.motivo)}</td></tr>`).join('')}</table>`:'';
   return `<div style="${F}">${f.msg?p2(f.msg):''}

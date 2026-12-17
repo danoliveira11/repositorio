@@ -2,6 +2,15 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-17 — Novo card "Backlogs P0" no relatório de Feedback da parada
+
+Pedido: adicionar o card de P0 no relatório de feedback — contagem de backlogs gerados na inspeção antes de trocar o componente.
+
+- Novo campo **P0** na seção "Ordens consideradas para a parada" do formulário de feedback, ao lado de Programado/Executado/Não executados/Extra executado/Po.
+- Aparece como card de destaque (igual aos outros: Duração prevista, Duração real, Desvio de prazo etc.) no relatório — tanto no preview ao vivo quanto no PDF — e como coluna na tabela de Ordens, inclusive no HTML copiado pro e-mail.
+- Arquivo: `index.html` (`fbNovo`, formulário de "Ordens consideradas", `fbPageHtml`, `fbEmailHtml`, CSS `.fbp .rp-kpis`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: preenchi o campo pelo formulário de verdade, confirmei o card aparecendo no preview com o valor certo, a coluna na tabela de Ordens, e o mesmo dado presente no HTML gerado pro e-mail.
+
 ## 2026-12-17 — Corrige não conseguir desmarcar um responsável depois de marcado
 
 Pedido: depois de marcar ("flegar") um responsável na lista "Responsável (usuário do sistema)" de uma ação, não dava mais pra desmarcar ("desflegar") — o checkbox voltava sozinho.
