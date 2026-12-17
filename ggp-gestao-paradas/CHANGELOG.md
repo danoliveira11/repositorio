@@ -2,6 +2,14 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-17 — Campo vazio no Parque reserva mostra "–" em vez de ficar em branco
+
+Pedido: deixar mais visual/intuitivo — no Parque reserva, todo campo sem valor deve mostrar um traço, não ficar vazio. Só quando realmente não tiver nada — um valor 0 de verdade continua mostrando "0".
+
+- Na tabela do Parque reserva: Part Number, Tipo, as 10 colunas numéricas (TAT, Necessário, Total, Vale, Sotreq, Comodato, Saldo CRC, MRO, Tenda, Saldo comodato) e Observação agora mostram "–" quando vazios, em vez de célula em branco.
+- Arquivo: `index.html` (`renderParque`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: item de teste com campos realmente vazios e campos com 0 de verdade (`tat:0`, `crc:0`) — confirmado que só os vazios viraram "–" e os zeros continuaram "0".
+
 ## 2026-12-17 — Novo card "Backlogs P0" no relatório de Feedback da parada
 
 Pedido: adicionar o card de P0 no relatório de feedback — contagem de backlogs gerados na inspeção antes de trocar o componente.

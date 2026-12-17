@@ -2591,10 +2591,10 @@ function renderParque(){
     const g = p.frota!==last ? `<tr class="grp"><td colspan="15">${esc(PQ_FROTA_LBL[p.frota]||p.frota||'Sem frota')}</td></tr>` : '';
     last=p.frota;
     return g+`<tr data-pq="${p.id}" class="${ro()?'nolink':''}">
-      <td class="nowrap">${esc(p.frota)}</td><td class="nowrap">${esc(p.pn)}</td><td class="nowrap">${esc(p.tipo)}</td><td class="mid"><b>${esc(p.desc)}</b>${(()=>{ const ks=pqKeys(p).filter(k=>bases().some(([b])=>b===k));
+      <td class="nowrap">${esc(p.frota)}</td><td class="nowrap">${esc(p.pn)||'–'}</td><td class="nowrap">${esc(p.tipo)||'–'}</td><td class="mid"><b>${esc(p.desc)}</b>${(()=>{ const ks=pqKeys(p).filter(k=>bases().some(([b])=>b===k));
         return ks.length?`<small class="pq-vin">↔ ${ks.map(baseNome).map(esc).join(', ')}</small>`:'<small class="pq-vin neg">sem vínculo com as trocas</small>'; })()}</td>
-      ${['tat','nec','total','vale','sotreq','com','crc','mro','tenda','dcom'].map(k=>`<td class="num pq-${k}">${pqNum(p[k])}</td>`).join('')}
-      <td class="mid">${esc(p.obs1)}</td></tr>`; }).join('');
+      ${['tat','nec','total','vale','sotreq','com','crc','mro','tenda','dcom'].map(k=>`<td class="num pq-${k}">${pqNum(p[k])||'–'}</td>`).join('')}
+      <td class="mid">${esc(p.obs1)||'–'}</td></tr>`; }).join('');
   const tipos=uniq(all.map(p=>p.tipo).filter(Boolean));
   $('vParque').innerHTML=`
     <div class="vhead"><h2>Parque reserva<small>Componentes reserva por frota e local</small></h2><div class="meta"><button class="crc-go" data-go="#/parque/crc">INFO CRC <small>componentes em reforma</small> <b>${crcAll().length}</b></button> &nbsp; <b>${list.length}</b> de ${all.length} itens</div></div>
