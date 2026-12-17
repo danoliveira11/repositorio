@@ -512,21 +512,28 @@ async function carregar(){
   $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
     :`<span>Acesso aberto<br><small style="opacity:.8">sem login</small></span><button id="btnEntrar">Entrar</button>`;
 }
-async function sessao(u){
+const tempo=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))]);
+async function sessao(u,tentou){
   $('login').hidden=true;S.uid=u?u.id:null;S.loaded=false;S.err='';
-  try{await carregar()}catch(e){S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
-  if(!S.role){S.err='Seu usuário não tem perfil cadastrado. Peça ao administrador para liberar o acesso.';render();return}
+  try{await tempo(carregar(),15000)}catch(e){
+    // sessão antiga (ex.: login do GGP salvo neste navegador, token vencido): descarta e entra sem login
+    if(u&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
+    S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
+  if(!S.role&&S.uid&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
+  if(!S.role){S.err='Acesso sem login está desligado. Entre com seu usuário do GGP.';render();$('login').hidden=false;return}
   if(!S.uid&&!Object.keys(S.camps).length){S.err='Faça login para ver as campanhas.';render();$('login').hidden=false;return}
   S.loaded=true;route();if(window._rt)return;window._rt=1;
   let tm=null;const rl=()=>{clearTimeout(tm);tm=setTimeout(()=>carregar().then(rerender).catch(()=>{}),400)};
   ['campanhas','registros','frota','papeis'].forEach(t=>sb.channel('mc-'+t).on('postgres_changes',{event:'*',schema:'campanhas',table:t},rl).subscribe());
 }
 async function start(){
-  if(!window.supabase){S.err='Não foi possível carregar a biblioteca do banco. Verifique a conexão e recarregue.';render();return}
+  if(!window.supabase){S.err='Não foi possível carregar a biblioteca do banco (cdn.jsdelivr.net). Verifique a conexão e recarregue.';render();return}
   sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
-  const {data}=await sb.auth.getSession();
-  return sessao(data?.session?.user||null);
+  let u=null;try{const {data}=await tempo(sb.auth.getSession(),4000);u=data?.session?.user||null}catch{}
+  return sessao(u);
 }
+addEventListener('error',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.message||'');render()}});
+addEventListener('unhandledrejection',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.reason?.message||e.reason||'');render()}});
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgUser').value.trim(),p=$('lgPass').value;if(!u||!p){$('lgErr').textContent='Informe usuário e senha.';return}
   const email=u.includes('@')?u:`${u.toLowerCase()}@${CONFIG.DOMINIO_LOGIN}`;$('lgBtn').disabled=true;$('lgErr').textContent='';
   const {data,error}=await sb.auth.signInWithPassword({email,password:p});$('lgBtn').disabled=false;
