@@ -4043,7 +4043,7 @@ function openAc(cid,aid){
   $('aResp').value=a.resp; $('aObs').value=a.obs; $('aPrio').value=a.prioridade; $('aImp').value=a.impacto;
   const respSel=new Set(respIdsOf(a));
   $('aRespList').innerHTML=allPerfis.length?allPerfis.map(p=>`<label><input type="checkbox" value="${p.user_id}"${respSel.has(p.user_id)?' checked':''}>${esc(p.nome||p.usuario)}</label>`).join(''):'<p class="count" style="padding:6px">Nenhum usuário cadastrado ainda.</p>';
-  respSincroniza(true);
+  respSincroniza(true,true);
   $('dlPontos').innerHTML=[...new Set(acCard.acoes.map(x=>x.ponto).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
   $('dlResp').innerHTML=[...new Set(state.cards.flatMap(c=>c.acoes.map(x=>x.resp)).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
   $('aDel').style.visibility=acEdit?'visible':'hidden'; $('aErr').textContent='';
@@ -4166,21 +4166,26 @@ anxDrop.addEventListener('dragover',e=>{ const {a}=anxCur(); if(ro()&&!podeResp(
 anxDrop.addEventListener('dragleave',()=>anxDrop.classList.remove('over'));
 anxDrop.addEventListener('drop',e=>{ e.preventDefault(); anxDrop.classList.remove('over'); const {a}=anxCur(); if((!ro()||podeResp(a))&&e.dataTransfer.files.length) addAnexos([...e.dataTransfer.files]); });
 $('aAnx').onclick=()=>{ if(acEdit) openAnx(acCard.id,acEdit.id); };
-function respSincroniza(silencioso){
+function respSincroniza(doTexto,silencioso){
   const inputs=[...$('aRespList').querySelectorAll('input[type=checkbox]')]; if(!inputs.length) return;
   const nomeDoInput = i => i.parentElement.textContent.trim();
   const porNomeNorm=new Map(inputs.map(i=>[normH(nomeDoInput(i)),i]));
-  const segsAtuais=$('aResp').value.split('/').map(s=>s.trim()).filter(Boolean);
   let vinculouAlgum=false;
-  segsAtuais.forEach(seg=>{ const inp=porNomeNorm.get(normH(seg)); if(inp&&!inp.checked){ inp.checked=true; vinculouAlgum=true; } });
+  if(doTexto){
+    // só tenta marcar sozinho a partir do texto quando foi o TEXTO que mudou — nunca depois de um clique na própria lista,
+    // senão desmarcar uma caixa (o nome continua no texto até esta função reescrevê-lo) marcaria ela de volta sozinha
+    const segsDigitados=$('aResp').value.split('/').map(s=>s.trim()).filter(Boolean);
+    segsDigitados.forEach(seg=>{ const inp=porNomeNorm.get(normH(seg)); if(inp&&!inp.checked){ inp.checked=true; vinculouAlgum=true; } });
+  }
+  const segsAtuais=$('aResp').value.split('/').map(s=>s.trim()).filter(Boolean);
   const marcados=inputs.filter(i=>i.checked).map(nomeDoInput);
   const externos=segsAtuais.filter(seg=>!porNomeNorm.has(normH(seg)));
   const vistos=new Set();
   $('aResp').value=[...marcados,...externos].filter(s=>{ const k=normH(s); if(vistos.has(k)) return false; vistos.add(k); return true; }).join(' / ');
   if(vinculouAlgum&&!silencioso) toast('Nome digitado vinculado automaticamente ao usuário do sistema correspondente — agora essa pessoa pode marcar execução e anexar nessa ação.');
 }
-$('aRespList').addEventListener('change',()=>respSincroniza());
-$('aResp').addEventListener('change',()=>respSincroniza());
+$('aRespList').addEventListener('change',()=>respSincroniza(false));
+$('aResp').addEventListener('change',()=>respSincroniza(true));
 
 /* ---------- Minhas ações (ações vinculadas a mim como responsável, ainda não executadas) ---------- */
 function minhasAcoes(){

@@ -2,6 +2,15 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-17 — Corrige não conseguir desmarcar um responsável depois de marcado
+
+Pedido: depois de marcar ("flegar") um responsável na lista "Responsável (usuário do sistema)" de uma ação, não dava mais pra desmarcar ("desflegar") — o checkbox voltava sozinho.
+
+- **Causa**: regressão da correção anterior (CHANGELOG 2026-12-03, `respSincroniza`). A função rodava tanto quando o texto mudava quanto quando qualquer checkbox da lista mudava, e sempre tentava marcar de volta qualquer nome presente no texto cuja caixa estivesse desmarcada — inclusive logo depois de o próprio usuário desmarcar uma caixa (o nome ainda estava no texto, só seria removido dele no fim da mesma função). Resultado: desmarcar qualquer responsável desfazia sozinho a própria ação.
+- **Correção**: `respSincroniza` ganhou um parâmetro (`doTexto`) que só é `true` quando quem mudou foi o campo de texto (ou ao abrir o modal) — nunca depois de um clique na própria lista de checkboxes. Clicar numa caixa agora só reflete o estado atual das caixas no texto, nunca volta a marcar nada.
+- Arquivo: `index.html` (`respSincroniza`, `openAc`, listeners de `#aRespList`/`#aResp`). Sem mudança de schema nem de Edge Function.
+- Validado com Playwright: marcar um responsável com clique real, desmarcar com clique real (continua desmarcado), salvar e reabrir a ação e desmarcar de novo (continua funcionando), e confirmado que digitar um nome que bate com usuário cadastrado ainda vincula sozinho (o fluxo que a correção anterior resolveu continua funcionando).
+
 ## 2026-12-14 — Corrige de vez o anexo do responsável: regra CSS escondia o botão pra todo mundo, mesmo já vinculado certinho
 
 Pedido: o Bruno Colombo continuava sem conseguir anexar numa ação da CA104/CA114, mesmo depois do redeploy da Edge Function e da correção do vínculo automático (entradas anteriores). O usuário pediu pra verificar com muita atenção e mandou prints.
