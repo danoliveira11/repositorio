@@ -142,10 +142,10 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 </head>
 <body>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP.</p>
+  <h2>Mapa de Campanhas</h2><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
-  <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button>
+  <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header>
   <div class="top">
@@ -473,6 +473,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='eDel'&&EE){if(await confirmar('Remover equipamento?',`${EE} sai do cadastro da frota. Os registros nas campanhas continuam.`)){const {error}=await DBX('frota').delete().eq('id',EE);if(error){toast('Sem permissão.');return}$('dlgEq').close();await carregar();render()}}
   if(t.id==='btnSair'){await sb.auth.signOut();location.reload()}
   if(t.id==='btnSenha'){$('dlgSenha').showModal()}
+  if(t.id==='btnEntrar'){$('login').hidden=false;$('lgUser').focus()}
+  if(t.id==='lgFechar'){$('login').hidden=true}
 });
 document.addEventListener('change',e=>{
   const t=e.target;
@@ -501,19 +503,21 @@ addEventListener('hashchange',route);
 /* ---------- dados ---------- */
 async function carregar(){
   const q=async(t,cols,c)=>{const all=[];for(let i=0;;i+=1000){const {data,error}=await (c?c.from(t):DBX(t)).select(cols).range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all};
-  const [cs,rs,fs,ps,pp]=await Promise.all([q('campanhas','id,data'),q('registros','id,campanha,tag,data'),q('frota','id,data'),q('papeis','user_id,papel'),q('perfis','user_id,nome,usuario,perfil',sb)]);
+  const [cs,rs,fs,ps,pp]=await Promise.all([q('campanhas','id,data'),q('registros','id,campanha,tag,data'),q('frota','id,data'),q('papeis','user_id,papel'),S.uid?q('perfis','user_id,nome,usuario,perfil',sb).catch(()=>[]):[]]);
   const camps={};cs.forEach(r=>camps[r.id]={...r.data,tags:{}});rs.forEach(r=>{if(camps[r.campanha])camps[r.campanha].tags[r.tag]=r.data});
   S.camps=camps;S.equip=Object.fromEntries(fs.map(r=>[r.id,r.data]));S.usr=Object.fromEntries(ps.map(r=>[r.user_id,r.papel]));
   for(const k in PERF)delete PERF[k];pp.forEach(p=>PERF[p.user_id]=p);
   const me=PERF[S.uid];S.perfil=me?.perfil||null;
-  S.role=S.perfil==='dono'?'admin':S.perfil?(S.usr[S.uid]||'leitor'):null;
-  $('me').innerHTML=`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`;
+  S.role=!S.uid?'admin':S.perfil==='dono'?'admin':S.perfil?(S.usr[S.uid]||'leitor'):null;
+  $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
+    :`<span>Acesso aberto<br><small style="opacity:.8">sem login</small></span><button id="btnEntrar">Entrar</button>`;
 }
 async function sessao(u){
-  $('login').hidden=true;S.uid=u.id;
+  $('login').hidden=true;S.uid=u?u.id:null;S.loaded=false;S.err='';
   try{await carregar()}catch(e){S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
   if(!S.role){S.err='Seu usuário não tem perfil cadastrado. Peça ao administrador para liberar o acesso.';render();return}
-  S.loaded=true;route();
+  if(!S.uid&&!Object.keys(S.camps).length){S.err='Faça login para ver as campanhas.';render();$('login').hidden=false;return}
+  S.loaded=true;route();if(window._rt)return;window._rt=1;
   let tm=null;const rl=()=>{clearTimeout(tm);tm=setTimeout(()=>carregar().then(rerender).catch(()=>{}),400)};
   ['campanhas','registros','frota','papeis'].forEach(t=>sb.channel('mc-'+t).on('postgres_changes',{event:'*',schema:'campanhas',table:t},rl).subscribe());
 }
@@ -521,8 +525,7 @@ async function start(){
   if(!window.supabase){S.err='Não foi possível carregar a biblioteca do banco. Verifique a conexão e recarregue.';render();return}
   sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
   const {data}=await sb.auth.getSession();
-  if(data?.session)return sessao(data.session.user);
-  $('login').hidden=false;$('lgUser').focus();
+  return sessao(data?.session?.user||null);
 }
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgUser').value.trim(),p=$('lgPass').value;if(!u||!p){$('lgErr').textContent='Informe usuário e senha.';return}
   const email=u.includes('@')?u:`${u.toLowerCase()}@${CONFIG.DOMINIO_LOGIN}`;$('lgBtn').disabled=true;$('lgErr').textContent='';

@@ -32,3 +32,6 @@ Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.j
 ```
 sed -n '/^<script>$/,/^<\/script>/p' index.html | sed '1d;$d' > /tmp/app.js && node --check /tmp/app.js
 ```
+
+## Acesso aberto (temporário)
+Desde 2026-12-17, a pedido do Daniel, o app funciona **sem login**: `campanhas.meu_papel()` devolve `admin` para quem não está logado enquanto `campanhas.config` tiver `acesso_aberto = 'true'` (ver `supabase/acesso_aberto.sql`). O login do GGP continua disponível pelo botão "Entrar". Para voltar a exigir login: `update campanhas.config set valor='false' where chave='acesso_aberto';` (o app então mostra a tela de login quando não há sessão).
