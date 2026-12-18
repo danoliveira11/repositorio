@@ -39,6 +39,10 @@ Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- 
 - **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).
 - **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, calcula `S.role`), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
 
+## Identidade visual (Sotreq, desde 18/12 d)
+Paleta em `:root` (não usar cores soltas fora dela): `--page` #E7E9EC fundo, `--bg` #FFF painéis, `--soft` #F4F5F7, `--ink` #1D1F22, `--mut` #5E646C, `--line` #D2D6DB, `--y` #F2B300 amarelo Sotreq/Cat (destaque, botão principal, aba ativa), `--band` #24272B grafite (cabeçalho, th de tabela). Status: Pendente #C9CDD2, Programado #1F6FB2, Em execução #E8891C, Com pendência #D3392A, Concluído #2E9E4F. Fontes Barlow (texto) e Barlow Condensed (`--hf`, títulos/números/menus). Raio 8px. Mesma linguagem visual do GGP. PDF usa grafite + faixa amarela.
+Conferir visual sem Supabase: servir o index.html com um mock de `window.supabase` (dados de /home/user/app/seed) via Playwright `page.route` no CDN do supabase-js.
+
 ## Armadilhas conhecidas
 - Uma classe com `display` próprio vence o atributo `hidden` do HTML. Por isso existe a regra global `[hidden]{display:none!important}` no CSS: não remova. (Foi a causa da tela de login presa por cima do app em 18/12.)
 - Ao testar, confira a visibilidade real (`getComputedStyle(el).display`), não só `el.hidden`.
