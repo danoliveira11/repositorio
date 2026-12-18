@@ -50,6 +50,11 @@ main.wrap{padding-top:24px;padding-bottom:60px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:6px 13px;min-height:38px;font-size:14px}
 .chip.on{background:var(--band);color:#fff;border-color:var(--band);box-shadow:inset 0 -3px 0 var(--y)}
+.kick{font:600 13px var(--hf);text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:4px}
+.subtabs{margin:2px 0 16px}.subtabs a{text-decoration:none;color:inherit}
+tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
+.tag{white-space:nowrap}
+.nofoto{font-size:12px;color:var(--s-pen);font-weight:600}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 22px}
 .kpi{background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--y);border-radius:var(--r);padding:12px 14px}
 .kpi b{display:block;font:700 36px/1.05 var(--hf)}
@@ -144,26 +149,25 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 .me button{background:transparent;border:1px solid #fff6;color:#fff;border-radius:8px;padding:6px 10px;font-size:13px;min-height:36px}
 .hist{font-size:13px;color:var(--mut);display:grid;gap:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table.list{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.search{width:100%}}
+@media(max-width:600px){table.list{font-size:13px}.stack thead{display:none}table.list.stack tr{display:grid;padding-inline:10px;padding-block:10px;border-bottom:1px solid var(--line)}table.list.stack td{padding-inline-end:10px;display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.search{width:100%}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 d</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 e</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header>
   <div class="top">
-    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 d</small></div>
+    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 e</small></div>
     <div class="me" id="me"></div>
   </div>
   <nav id="nav">
-    <a href="#painel" data-r="painel">Mapa</a>
-    <a href="#campanhas" data-r="campanhas">Campanhas</a>
-    <a href="#frota" data-r="frota">Frota</a>
-    <a href="#usuarios" data-r="usuarios">Usuários</a>
+    <a href="#painel" data-r="painel">Mapa de status</a>
+    <a href="#gestao" data-r="gestao">Gestão de campanhas</a>
+    <a href="#cadastro" data-r="cadastro">Cadastro</a>
   </nav>
 </header>
 <main class="wrap" id="view"><p class="muted">Carregando campanhas…</p></main>
@@ -238,7 +242,7 @@ const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
 const can=r=>r==='admin'?S.role==='admin':r==='edit'?(S.role==='admin'||S.role==='tecnico'):true;
 const tagSort=(a,b)=>a.localeCompare(b,'pt',{numeric:true});
-function stats(c){const v=Object.values(c.tags||{});const cnt={};ST.forEach(s=>cnt[s]=0);v.forEach(x=>cnt[x.s||'Pendente']=(cnt[x.s||'Pendente']||0)+1);const n=v.length-cnt['N/A'];const k=cnt['Concluído'];return{n,k,p:n?Math.round(100*k/n):0,cnt,tot:v.length}}
+function stats(c){const v=Object.values(c.tags||{});const cnt={};ST.forEach(s=>cnt[s]=0);v.forEach(x=>cnt[x.s||'Pendente']=(cnt[x.s||'Pendente']||0)+1);const n=v.length-cnt['N/A'];const k=cnt['Concluído'];const ev=v.filter(x=>(x.fa||[]).length||(x.fd||[]).length).length;return{n,k,ev,p:n?Math.round(100*k/n):0,cnt,tot:v.length}}
 const campList=()=>Object.entries(S.camps).sort((a,b)=>(a[1].ordem||999)-(b[1].ordem||999)||a[1].nome.localeCompare(b[1].nome));
 const miniBar=st=>`<div class="mini">${['Concluído','Em execução','Programado','Com pendência'].map(s=>st.cnt[s]?`<i style="width:${100*st.cnt[s]/st.tot}%;background:${col(s)}"></i>`:'').join('')}</div>`;
 const stsTag=s=>`<span class="sts"><i style="background:${col(s)};${s==='N/A'?'border:1px solid var(--line)':''}"></i>${esc(s)}</span>`;
@@ -249,13 +253,14 @@ async function signAll(paths){const now=Date.now();const need=[...new Set(paths)
 const nomeDe=id=>{const p=PERF[id];return p?(p.nome||p.usuario):''};
 
 /* ---------- views ---------- */
-function route(){const h=location.hash.slice(1)||'painel';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===h||(h.startsWith('c-')&&a.dataset.r==='campanhas')));render()}
+const NAV={painel:'painel',gestao:'gestao',campanhas:'gestao',cadastro:'cadastro',frota:'cadastro',usuarios:'cadastro'};
+function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===r));render()}
 function render(){
   const v=$('view');
   if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
   const h=location.hash.slice(1)||'painel';
   if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
-  ({painel:vPainel,campanhas:vCamps,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
+  ({painel:vPainel,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
 }
 function vPainel(){
   const all=campList();
@@ -267,7 +272,7 @@ function vPainel(){
   const tags=new Set();camps.forEach(([,c])=>Object.keys(c.tags||{}).forEach(t=>tags.add(t)));
   const rows=[...tags].filter(t=>S.frota==='Todas'||(S.equip[t]?.frota||'—')===S.frota).sort(tagSort);
   $('view').innerHTML=`
-  <h1>${g}% das campanhas em andamento concluídas</h1>
+  <div class="kick">Mapa de status</div><h1>${g}% das campanhas em andamento concluídas</h1>
   <p class="lead">${k} de ${n} aplicações feitas em ${act.length} campanhas ativas. Toque em qualquer quadrado do mapa para registrar status, OS/OM e fotos.</p>
   <div class="kpis">
     <div class="kpi"><b>${act.length}</b><span>campanhas em andamento</span></div>
@@ -286,29 +291,36 @@ function vPainel(){
 }
 function vCamps(){
   const l=campList().filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
-  $('view').innerHTML=`<div class="row"><h1 style="margin-right:auto">Campanhas</h1>${can('admin')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
+  $('view').innerHTML=`<div class="kick">Gestão de campanhas</div><h1>Execução e evidências</h1><p class="lead">Escolha a campanha para registrar, por TAG, o status, a OS/OM e as fotos de evidência (antes e depois).</p>
   <div class="chips" id="fil" style="margin-top:14px">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
-  <div class="cards">${l.map(([id,c])=>{const s=stats(c);return`<a class="card" href="#c-${esc(id)}"><div class="row"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${c.inicio?'Início '+fmtD(c.inicio):''}</span></div><h3>${esc(c.nome)}</h3><div class="row"><span class="p">${s.p}%</span><span class="muted" style="font-size:14px">${s.k} de ${s.n} concluídos${s.cnt['Com pendência']?` · <span style="color:var(--s-pen)">${s.cnt['Com pendência']} pendência(s)</span>`:''}</span></div>${miniBar(s)}</a>`}).join('')||'<p class="muted">Nenhuma campanha.</p>'}</div>`;
+  <div class="cards">${l.map(([id,c])=>{const s=stats(c);return`<a class="card" href="#c-${esc(id)}"><div class="row"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${c.inicio?'Início '+fmtD(c.inicio):''}</span></div><h3>${esc(c.nome)}</h3><div class="row"><span class="p">${s.p}%</span><span class="muted" style="font-size:14px">${s.k} de ${s.n} concluídos · ${s.ev} com foto${s.cnt['Com pendência']?` · <span style="color:var(--s-pen)">${s.cnt['Com pendência']} pendência(s)</span>`:''}</span></div>${miniBar(s)}</a>`}).join('')||'<p class="muted">Nenhuma campanha.</p>'}</div>`;
 }
 function vCamp(id){
   const c=S.camps[id],s=stats(c);
   const campos=c.campos||[];
   const tags=Object.keys(c.tags||{}).sort(tagSort).filter(t=>(S.cf==='Todos'||(c.tags[t].s||'Pendente')===S.cf)&&(!S.q||t.toLowerCase().includes(S.q.toLowerCase())||(c.tags[t].os||'').includes(S.q)));
-  $('view').innerHTML=`<p><a href="#campanhas">← Campanhas</a></p>
+  $('view').innerHTML=`<p><a href="#gestao">← Gestão de campanhas</a></p>
   <div class="head"><div><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span>
   <h1 style="margin-top:8px">${esc(c.nome)}</h1>
   <p class="lead">${c.inicio?'Início em '+fmtD(c.inicio)+'. ':''}${esc(c.desc||'')}</p></div>
   <div class="big">${s.p}%<small>${s.k} de ${s.n} concluídos${s.cnt['N/A']?` · ${s.cnt['N/A']} N/A`:''}</small></div></div>
   <div style="margin:14px 0">${miniBar(s)}</div>
-  <div class="row">${can('admin')?'<button class="btn" id="editC">Editar campanha</button>':''}<button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span></div>
+  <div class="row"><button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span><span class="sp"></span><span class="muted" style="font-size:14px">${s.ev} de ${s.n} TAGs com foto de evidência${can('edit')?' · toque na linha para registrar':''}</span></div>
   <div class="row" style="margin-top:16px"><div class="chips" id="cfil">${['Todos',...ST].map(f=>`<button class="chip ${S.cf===f?'on':''}" data-cf="${f}">${f}${f!=='Todos'?' ('+s.cnt[f]+')':''}</button>`).join('')}</div><span class="sp"></span><input class="search" id="q" placeholder="Buscar TAG ou OS" value="${esc(S.q)}"></div>
-  <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Status</th><th>Data</th><th>OS / OM</th><th>Responsável</th><th>Observação</th>${campos.length&&campos.length<=3?campos.map(f=>`<th>${esc(f.n)}</th>`).join(''):''}<th>Fotos</th></tr></thead>
-  <tbody>${tags.map(t=>{const r=c.tags[t];const ph=[...(r.fa||[]).slice(0,1),...(r.fd||[]).slice(0,1)];return`<tr data-t="${esc(t)}"><td><b>${esc(t)}</b></td><td>${esc(S.equip[t]?.serie||'')}</td><td>${stsTag(r.s||'Pendente')}</td><td>${fmtD(r.d)}</td><td>${esc(r.os||'')}</td><td>${esc(r.r||'')}</td><td>${esc(r.o||'')}${campos.length>3&&r.x?`<div class="muted" style="font-size:12px">${esc(Object.entries(r.x).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}</td>${campos.length&&campos.length<=3?campos.map(f=>`<td>${esc(r.x?.[f.n]??'')}</td>`).join(''):''}<td>${ph.length?`<div class="ph">${ph.map(p=>`<img src="${blob(p)}" data-p="${esc(p)}" alt="" loading="lazy">`).join('')}</div>`:''}</td></tr>`}).join('')}</tbody></table>`;
+  <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Status</th><th>Data</th><th>OS / OM</th><th>Responsável</th><th>Observação</th>${campos.length&&campos.length<=3?campos.map(f=>`<th>${esc(f.n)}</th>`).join(''):''}<th>Evidências</th></tr></thead>
+  <tbody>${tags.map(t=>{const r=c.tags[t];const ph=[...(r.fa||[]).slice(0,1),...(r.fd||[]).slice(0,1)];return`<tr data-t="${esc(t)}"><td data-l="TAG"><b>${esc(t)}</b></td><td data-l="Série">${esc(S.equip[t]?.serie||'')}</td><td data-l="Status">${stsTag(r.s||'Pendente')}</td><td data-l="Data">${fmtD(r.d)}</td><td data-l="OS / OM">${esc(r.os||'')}</td><td data-l="Responsável">${esc(r.r||'')}</td><td data-l="Observação">${esc(r.o||'')}${campos.length>3&&r.x?`<div class="muted" style="font-size:12px">${esc(Object.entries(r.x).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}</td>${campos.length&&campos.length<=3?campos.map(f=>`<td>${esc(r.x?.[f.n]??'')}</td>`).join(''):''}<td data-l="Evidências">${ph.length?`<div class="ph">${ph.map(p=>`<img src="${blob(p)}" data-p="${esc(p)}" alt="" loading="lazy">`).join('')}</div><div class="muted" style="font-size:12px">${(r.fa||[]).length} antes · ${(r.fd||[]).length} depois</div>`:(r.s==='Concluído'?'<span class="nofoto">Sem foto</span>':'')}</td></tr>`}).join('')}</tbody></table>`;
   signAll(tags.flatMap(t=>[...(c.tags[t].fa||[]).slice(0,1),...(c.tags[t].fd||[]).slice(0,1)]));
+}
+function cadTabs(h){return`<div class="kick">Cadastro</div><div class="chips subtabs">${[['cadastro','Campanhas'],['frota','Frota'],['usuarios','Usuários']].map(([k,v])=>`<a class="chip ${h===k?'on':''}" href="#${k}">${v}</a>`).join('')}</div>`}
+function vCad(){
+  const l=campList();
+  $('view').innerHTML=`${cadTabs('cadastro')}<div class="row"><h1 style="margin-right:auto">Campanhas cadastradas</h1>${can('admin')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
+  <p class="lead">${l.length} campanhas. ${can('admin')?'Toque numa linha para editar nome, status, TAGs da frota e campos extras.':'Só administradores alteram o cadastro.'}</p>
+  <table class="list stack"><thead><tr><th>Campanha</th><th>Sigla</th><th>Status</th><th>Início</th><th>TAGs</th><th>Campos extras</th><th>%</th></tr></thead><tbody>${l.map(([id,c])=>{const s=stats(c);return`<tr data-cad="${esc(id)}"><td data-l="Campanha"><b>${esc(c.nome)}</b></td><td data-l="Sigla">${esc(c.sigla||'')}</td><td data-l="Status"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span></td><td data-l="Início">${fmtD(c.inicio)}</td><td data-l="TAGs">${Object.keys(c.tags||{}).length}</td><td data-l="Campos extras">${(c.campos||[]).length||''}</td><td data-l="%">${s.p}%</td></tr>`}).join('')}</tbody></table>`;
 }
 function vFrota(){
   const l=Object.entries(S.equip).sort((a,b)=>tagSort(a[0],b[0]));
-  $('view').innerHTML=`<div class="row"><h1 style="margin-right:auto">Frota</h1>${can('admin')?'<button class="btn pri" id="newE">+ Equipamento</button>':''}</div>
+  $('view').innerHTML=`${cadTabs('frota')}<div class="row"><h1 style="margin-right:auto">Frota</h1>${can('admin')?'<button class="btn pri" id="newE">+ Equipamento</button>':''}</div>
   <p class="lead">${l.length} equipamentos cadastrados. Cada TAG mostra quantas campanhas ativas ainda estão pendentes nela.</p>
   <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Frota</th><th>HP</th><th>Campanhas ativas</th><th>Pendentes</th></tr></thead><tbody>${l.map(([t,e])=>{let a=0,p=0;Object.values(S.camps).forEach(c=>{if(c.status==='Em andamento'&&c.tags?.[t]){a++;if(!['Concluído','N/A'].includes(c.tags[t].s))p++}});return`<tr data-e="${esc(t)}"><td><b>${esc(t)}</b></td><td>${esc(e.serie||'')}</td><td>${esc(e.frota||'')}</td><td>${esc(e.hp??'')}</td><td>${a}</td><td>${p?`<b style="color:var(--s-pen)">${p}</b>`:'0'}</td></tr>`}).join('')}</tbody></table>`;
 }
@@ -316,7 +328,7 @@ async function vUsers(){
   const adm=can('admin');const dono=S.perfil==='dono';
   const l=Object.entries(PERF).sort((a,b)=>(a[1].nome||a[1].usuario||'').localeCompare(b[1].nome||b[1].usuario||''));
   const papelDe=(id,p)=>p.perfil==='dono'?'admin':(S.usr[id]||'leitor');
-  $('view').innerHTML=`<h1>Usuários</h1>
+  $('view').innerHTML=`${cadTabs('usuarios')}<h1>Usuários</h1>
   <p class="lead">Você está como <b>${PAP[S.role]}</b>. O login é o mesmo do GGP. Administradores cadastram campanhas, frota e papéis; técnicos registram status, OS/OM e fotos; leitores só consultam e exportam relatórios. Quem é Dono no GGP é sempre administrador aqui.</p>
   ${dono?`<form id="fNovo" class="g2" style="margin:18px 0;align-items:end;border:1px solid var(--line);border-radius:12px;padding:14px">
     <label>Novo usuário (login)<input id="nuUser" autocapitalize="none" placeholder="joao.silva" required></label>
@@ -397,7 +409,7 @@ async function saveCamp(){
   try{let {error}=await DBX('campanhas').upsert({id,data,updated_by:S.uid,updated_at:now});if(error)throw error;
     if(add.length){({error}=await DBX('registros').insert(add.map(t=>({id:id+'|'+t,campanha:id,tag:t,data:{s:'Pendente'},updated_by:S.uid,updated_at:now}))));if(error)throw error}
     if(del.length){({error}=await DBX('registros').delete().in('id',del.map(t=>id+'|'+t)));if(error)throw error}
-    $('dlgCamp').close();toast('Campanha salva');await carregar();if(!CE)location.hash='c-'+id;else render()}
+    $('dlgCamp').close();toast('Campanha salva');await carregar();render()}
   catch(e){toast('Não foi possível salvar: '+(e?.message||''))}
 }
 function confirmar(t,b){return new Promise(ok=>{$('okTitle').textContent=t;$('okBody').textContent=b;const d=$('dlgOk');d.showModal();$('okYes').onclick=()=>{d.close();ok(true)};$('okNo').onclick=()=>{d.close();ok(false)}})}
@@ -461,7 +473,7 @@ async function exportPdf(id){
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-close],button,img[data-lb],tr[data-t],tr[data-e]');if(!t)return;
+  const t=e.target.closest('[data-close],button,img[data-lb],tr[data-t],tr[data-e],tr[data-cad]');if(!t)return;
   if(t.matches('[data-close]')){t.closest('dialog').close();return}
   if(t.dataset.f){S.fil=t.dataset.f;render();return}
   if(t.dataset.cf){S.cf=t.dataset.cf;render();return}
@@ -472,11 +484,12 @@ document.addEventListener('click',async e=>{
   if(t.dataset.fr!==undefined){const f=t.dataset.fr;$('cTags').querySelectorAll('input').forEach(i=>{if(!f)i.checked=false;else if(S.equip[i.value]?.frota===f)i.checked=true});return}
   if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
   if(t.tagName==='TR'&&t.dataset.e&&can('admin')){openEq(t.dataset.e);return}
+  if(t.tagName==='TR'&&t.dataset.cad){if(can('admin'))openCamp(t.dataset.cad);return}
   if(t.id==='newC')openCamp();
   if(t.id==='editC')openCamp(location.hash.slice(3));
   if(t.id==='pdfC')exportPdf(location.hash.slice(3));
   if(t.id==='newE')openEq();
-  if(t.id==='cDel'&&CE){if(await confirmar('Excluir campanha?',`“${S.camps[CE].nome}” e todos os registros dela serão apagados. Essa ação não pode ser desfeita.`)){const {error}=await DBX('campanhas').delete().eq('id',CE);if(error){toast('Sem permissão para excluir.');return}$('dlgCamp').close();await carregar();location.hash='campanhas';toast('Campanha excluída');render()}}
+  if(t.id==='cDel'&&CE){if(await confirmar('Excluir campanha?',`“${S.camps[CE].nome}” e todos os registros dela serão apagados. Essa ação não pode ser desfeita.`)){const {error}=await DBX('campanhas').delete().eq('id',CE);if(error){toast('Sem permissão para excluir.');return}$('dlgCamp').close();await carregar();location.hash='cadastro';toast('Campanha excluída');render()}}
   if(t.id==='eDel'&&EE){if(await confirmar('Remover equipamento?',`${EE} sai do cadastro da frota. Os registros nas campanhas continuam.`)){const {error}=await DBX('frota').delete().eq('id',EE);if(error){toast('Sem permissão.');return}$('dlgEq').close();await carregar();render()}}
   if(t.id==='btnSair'){await sb.auth.signOut();location.reload()}
   if(t.id==='btnSenha'){$('dlgSenha').showModal()}
