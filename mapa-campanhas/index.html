@@ -245,7 +245,7 @@ const nomeDe=id=>{const p=PERF[id];return p?(p.nome||p.usuario):''};
 function route(){const h=location.hash.slice(1)||'painel';document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===h||(h.startsWith('c-')&&a.dataset.r==='campanhas')));render()}
 function render(){
   const v=$('view');
-  if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div>`:'<p class="muted">Carregando campanhas…</p>';return}
+  if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
   const h=location.hash.slice(1)||'painel';
   if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
   ({painel:vPainel,campanhas:vCamps,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
@@ -473,7 +473,8 @@ document.addEventListener('click',async e=>{
   if(t.id==='eDel'&&EE){if(await confirmar('Remover equipamento?',`${EE} sai do cadastro da frota. Os registros nas campanhas continuam.`)){const {error}=await DBX('frota').delete().eq('id',EE);if(error){toast('Sem permissão.');return}$('dlgEq').close();await carregar();render()}}
   if(t.id==='btnSair'){await sb.auth.signOut();location.reload()}
   if(t.id==='btnSenha'){$('dlgSenha').showModal()}
-  if(t.id==='btnEntrar'){$('login').hidden=false;$('lgUser').focus()}
+  if(t.id==='btnEntrar'||t.id==='btnEntrar2'){$('login').hidden=false;$('lgUser').focus()}
+  if(t.id==='btnRetry'){S.err='';render();sessao(null,true)}
   if(t.id==='lgFechar'){$('login').hidden=true}
 });
 document.addEventListener('change',e=>{
@@ -520,15 +521,15 @@ async function sessao(u,tentou){
     if(u&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
     S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
   if(!S.role&&S.uid&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
-  if(!S.role){S.err='Acesso sem login está desligado. Entre com seu usuário do GGP.';render();$('login').hidden=false;return}
-  if(!S.uid&&!Object.keys(S.camps).length){S.err='Faça login para ver as campanhas.';render();$('login').hidden=false;return}
+  if(!S.role){S.err='Acesso sem login está desligado. Use o botão Entrar com seu usuário do GGP.';render();return}
+  if(!S.uid&&!Object.keys(S.camps).length){S.err='Nenhuma campanha encontrada sem login. Use o botão Entrar com seu usuário do GGP, ou tente de novo.';render();return}
   S.loaded=true;route();if(window._rt)return;window._rt=1;
   let tm=null;const rl=()=>{clearTimeout(tm);tm=setTimeout(()=>carregar().then(rerender).catch(()=>{}),400)};
   ['campanhas','registros','frota','papeis'].forEach(t=>sb.channel('mc-'+t).on('postgres_changes',{event:'*',schema:'campanhas',table:t},rl).subscribe());
 }
 async function start(){
   if(!window.supabase){S.err='Não foi possível carregar a biblioteca do banco (cdn.jsdelivr.net). Verifique a conexão e recarregue.';render();return}
-  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY);
+  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{storageKey:'mapa-campanhas-auth',persistSession:true,autoRefreshToken:true}});
   let u=null;try{const {data}=await tempo(sb.auth.getSession(),4000);u=data?.session?.user||null}catch{}
   return sessao(u);
 }
@@ -538,7 +539,7 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lg
   const email=u.includes('@')?u:`${u.toLowerCase()}@${CONFIG.DOMINIO_LOGIN}`;$('lgBtn').disabled=true;$('lgErr').textContent='';
   const {data,error}=await sb.auth.signInWithPassword({email,password:p});$('lgBtn').disabled=false;
   if(error){$('lgErr').textContent=/invalid login/i.test(error.message||'')?'Usuário ou senha incorretos.':'Não foi possível entrar: '+error.message;return}
-  $('lgPass').value='';sessao(data.user)});
+  $('lgPass').value='';$('login').hidden=true;sessao(data.user)});
 function rerender(){const open=document.querySelector('dialog[open]');const f=document.activeElement;if(open)return void(window._pend=true);if(f&&f.id==='q'){const p=f.selectionStart;render();const q=$('q');if(q){q.focus();q.setSelectionRange(p,p)}}else render()}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(window._pend){window._pend=false;render()}}));
 route();

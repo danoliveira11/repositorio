@@ -6,3 +6,8 @@
 - Acesso aberto sem login (temporário, pedido do Daniel): visitantes sem login agem como admin; login do GGP opcional pelo botão "Entrar".
 - Documentação: mapa do código e regra de manter CLAUDE.md + CHANGELOG atualizados a cada mudança.
 - Correção: navegador com login antigo do GGP salvo (mesmo endereço github.io, mesma chave de sessão do Supabase) podia travar a abertura. Agora, se a sessão salva falhar ou não tiver perfil, o app descarta essa sessão local e entra sem login; `getSession` e a carga têm tempo-limite; erros de abertura aparecem na tela.
+
+## 2026-12-18
+- Correção: a tela de login aparecia sozinha e impedia o uso. Agora o app nunca abre a tela de login por conta própria; se algo falhar, mostra a mensagem de erro com "Tentar de novo" e "Entrar com usuário".
+- A sessão do app passou a ter chave própria no navegador (`mapa-campanhas-auth`), separada da sessão do GGP, para um não travar o outro. O usuário e a senha continuam os mesmos.
+- `campanhas.meu_papel()`: no modo aberto, usuário logado sem perfil no GGP também entra como admin.

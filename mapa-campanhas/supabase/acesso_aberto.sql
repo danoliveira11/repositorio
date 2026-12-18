@@ -12,7 +12,8 @@ language sql stable security definer set search_path to '' as $$
     when auth.uid() is null then
       case when (select valor from campanhas.config where chave = 'acesso_aberto') = 'true' then 'admin' end
     when p.perfil = 'dono' then 'admin'
-    when p.perfil is null then null
+    when p.perfil is null then
+      case when (select valor from campanhas.config where chave = 'acesso_aberto') = 'true' then 'admin' end
     else coalesce((select x.papel from campanhas.papeis x where x.user_id = auth.uid()), 'leitor')
   end
   from (select (select q.perfil from public.perfis q where q.user_id = auth.uid()) as perfil) p
