@@ -39,6 +39,10 @@ Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- 
 - **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).
 - **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, calcula `S.role`), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
 
+## Armadilhas conhecidas
+- Uma classe com `display` próprio vence o atributo `hidden` do HTML. Por isso existe a regra global `[hidden]{display:none!important}` no CSS: não remova. (Foi a causa da tela de login presa por cima do app em 18/12.)
+- Ao testar, confira a visibilidade real (`getComputedStyle(el).display`), não só `el.hidden`.
+
 ## Validar sintaxe antes de publicar
 ```
 sed -n '/^<script>$/,/^<\/script>/p' index.html | sed '1d;$d' > /tmp/app.js && node --check /tmp/app.js

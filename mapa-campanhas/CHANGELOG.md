@@ -12,3 +12,4 @@
 - A sessão do app passou a ter chave própria no navegador (`mapa-campanhas-auth`), separada da sessão do GGP, para um não travar o outro. O usuário e a senha continuam os mesmos.
 - `campanhas.meu_papel()`: no modo aberto, usuário logado sem perfil no GGP também entra como admin.
 - Rótulo de versão no topo e na tela de login ("versão 18/12 b") para confirmar qual versão o navegador está mostrando.
+- **Causa real do "não consigo entrar"**: a classe `.login{display:grid}` vencia o atributo `hidden`, então a tela de login ficava sempre por cima do app, mesmo com o app carregado por trás, e os botões pareciam não fazer nada. Corrigido com `[hidden]{display:none!important}` (versão 18/12 c). Ao esconder qualquer elemento que tenha classe com `display` próprio, confie nessa regra global.

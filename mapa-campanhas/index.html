@@ -131,6 +131,7 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 .lb img{max-width:92vw;max-height:84vh;display:block}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
+[hidden]{display:none!important}
 .login{position:fixed;inset:0;background:var(--band);display:grid;place-items:center;z-index:50;padding:16px}
 .login form{background:var(--bg);border-radius:14px;padding:26px;width:min(380px,100%);display:grid;gap:14px}
 .err{color:var(--s-pen);font-size:14px;min-height:1em}
@@ -142,14 +143,14 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 </head>
 <body>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 b</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 c</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header>
   <div class="top">
-    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 b</small></div>
+    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 c</small></div>
     <div class="me" id="me"></div>
   </div>
   <nav id="nav">
