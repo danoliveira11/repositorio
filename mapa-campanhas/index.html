@@ -72,6 +72,12 @@ tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
 .mapa thead th.c a{writing-mode:vertical-rl;transform:rotate(180deg);display:block;padding:8px 7px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;max-height:146px;overflow:hidden;text-overflow:ellipsis}
 .mapa th.t{position:sticky;left:0;z-index:1;text-align:left;padding:0 10px;white-space:nowrap;font-weight:600;min-width:74px}
 .mapa thead th.t{z-index:3}
+.mapa thead tr.pcrow th{top:150px;vertical-align:middle;background:var(--bg);border-bottom:2px solid var(--band)}
+.mapa thead tr.pcrow th.t{font:600 11px var(--hf);text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.mapa th.pc{padding:5px 0 4px;text-align:center}
+.mapa th.pc b{display:block;font:700 13px/1 var(--hf)}.mapa th.pc small{font-size:9px}
+.mapa th.pc i{display:block;width:8px;height:26px;margin:4px auto 0;background:var(--soft);border:1px solid var(--line);position:relative;border-radius:2px;overflow:hidden}
+.mapa th.pc u{position:absolute;left:0;right:0;bottom:0;background:var(--s-ok)}
 .mapa td button{display:block;width:34px;height:30px;border:0;padding:0;border-radius:0}
 .mapa tfoot th,.mapa tfoot td{position:sticky;bottom:0;background:var(--soft);font-size:11px;text-align:center;padding:6px 0;font-weight:600}
 .cell-na{background:repeating-linear-gradient(45deg,var(--s-na),var(--s-na) 4px,var(--line) 4px,var(--line) 5px)!important}
@@ -154,14 +160,14 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 </head>
 <body>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 e</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 f</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header>
   <div class="top">
-    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 e</small></div>
+    <div class="brand">Mapa de Campanhas<small>Gestão de campanhas de manutenção da frota · versão 18/12 f</small></div>
     <div class="me" id="me"></div>
   </div>
   <nav id="nav">
@@ -283,9 +289,10 @@ function vPainel(){
   <div class="row"><div class="chips" id="fil">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div><span class="sp"></span>
   <select class="search" id="frSel" aria-label="Frota" style="width:auto">${frotas.map(f=>`<option ${S.frota===f?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
   <div class="legend">${ST.map(s=>`<span><i class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}"></i>${s}</span>`).join('')}</div>
-  ${camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr></thead>
+  ${camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
+  <tr class="pcrow"><th class="t">Progresso</th>${camps.map(([id,c])=>{const s=stats(c);return`<th class="pc" title="${esc(c.nome)}: ${s.k} de ${s.n} concluídos"><b>${s.p}<small>%</small></b><i><u style="height:${s.p}%"></u></i></th>`}).join('')}</tr></thead>
   <tbody>${rows.map(t=>`<tr><th class="t">${esc(t)}</th>${camps.map(([id,c])=>{const r=c.tags?.[t];if(!r)return'<td></td>';const s=r.s||'Pendente';return`<td><button data-c="${esc(id)}" data-t="${esc(t)}" class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}" title="${esc(t)} · ${esc(c.sigla)}: ${esc(s)}${r.os?' · OS '+esc(r.os):''}" aria-label="${esc(t)} ${esc(c.sigla)} ${esc(s)}"></button></td>`}).join('')}</tr>`).join('')}</tbody>
-  <tfoot><tr><th class="t">%</th>${camps.map(([,c])=>`<td>${stats(c).p}</td>`).join('')}</tr></tfoot></table></div>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}
+</table></div>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}
   <section><h2>Conclusão por campanha</h2>
   <div class="bars">${camps.map(([id,c])=>({id,c,s:stats(c)})).sort((a,b)=>b.s.p-a.s.p).map(({id,c,s})=>`<a class="bar" href="#c-${esc(id)}"><span title="${esc(c.nome)}">${esc(c.nome)}</span><div class="tr">${['Concluído','Em execução','Programado','Com pendência'].map(x=>s.cnt[x]?`<i style="width:${100*s.cnt[x]/(s.n||1)}%;background:${col(x)}"></i>`:'').join('')}</div><b>${s.p}%</b></a>`).join('')}</div></section>`;
 }
