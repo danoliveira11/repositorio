@@ -11,3 +11,4 @@
 - Correção: a tela de login aparecia sozinha e impedia o uso. Agora o app nunca abre a tela de login por conta própria; se algo falhar, mostra a mensagem de erro com "Tentar de novo" e "Entrar com usuário".
 - A sessão do app passou a ter chave própria no navegador (`mapa-campanhas-auth`), separada da sessão do GGP, para um não travar o outro. O usuário e a senha continuam os mesmos.
 - `campanhas.meu_papel()`: no modo aberto, usuário logado sem perfil no GGP também entra como admin.
+- Rótulo de versão no topo e na tela de login ("versão 18/12 b") para confirmar qual versão o navegador está mostrando.
