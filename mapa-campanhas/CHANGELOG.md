@@ -1,0 +1,20 @@
+# Changelog – Mapa de Campanhas
+
+## 2026-12-17
+- Primeira versão: mapa TAG × campanha, % por campanha, registro por TAG com OS/OM e fotos antes/depois, cadastro de campanhas e frota, papéis (admin/técnico/leitor) com o mesmo login do GGP, relatório PDF.
+- Dados iniciais importados das planilhas: 30 campanhas, 894 registros, 34 equipamentos.
+- Acesso aberto sem login (temporário, pedido do Daniel): visitantes sem login agem como admin; login do GGP opcional pelo botão "Entrar".
+- Documentação: mapa do código e regra de manter CLAUDE.md + CHANGELOG atualizados a cada mudança.
+- Correção: navegador com login antigo do GGP salvo (mesmo endereço github.io, mesma chave de sessão do Supabase) podia travar a abertura. Agora, se a sessão salva falhar ou não tiver perfil, o app descarta essa sessão local e entra sem login; `getSession` e a carga têm tempo-limite; erros de abertura aparecem na tela.
+
+## 2026-12-18
+- Correção: a tela de login aparecia sozinha e impedia o uso. Agora o app nunca abre a tela de login por conta própria; se algo falhar, mostra a mensagem de erro com "Tentar de novo" e "Entrar com usuário".
+- A sessão do app passou a ter chave própria no navegador (`mapa-campanhas-auth`), separada da sessão do GGP, para um não travar o outro. O usuário e a senha continuam os mesmos.
+- `campanhas.meu_papel()`: no modo aberto, usuário logado sem perfil no GGP também entra como admin.
+- Rótulo de versão no topo e na tela de login ("versão 18/12 b") para confirmar qual versão o navegador está mostrando.
+- **Causa real do "não consigo entrar"**: a classe `.login{display:grid}` vencia o atributo `hidden`, então a tela de login ficava sempre por cima do app, mesmo com o app carregado por trás, e os botões pareciam não fazer nada. Corrigido com `[hidden]{display:none!important}` (versão 18/12 c). Ao esconder qualquer elemento que tenha classe com `display` próprio, confie nessa regra global.
+- **Identidade visual Sotreq (versão 18/12 d)**: visual corporativo/sistêmico. Cabeçalho grafite (#24272B) fixo com faixa amarela (#F2B300), marca e menu em caixa alta condensada, aba ativa sublinhada em amarelo; fontes Barlow / Barlow Condensed (mesmas do GGP); botões principais amarelos com texto escuro; painéis brancos sobre fundo cinza (#E7E9EC); KPIs com borda esquerda colorida; cabeçalhos de tabela grafite; cards e diálogos com borda superior amarela; cores de status alinhadas ao GGP; PDF com cabeçalho grafite + faixa amarela. No celular o subtítulo do topo some.
+- **App em 3 páginas (versão 18/12 e)**, pedido do Daniel: menu agora é *Mapa de status* · *Gestão de campanhas* · *Cadastro*. Gestão = execução e evidências por TAG (status, OS/OM, fotos antes/depois; mostra quantas TAGs têm foto e marca "Sem foto" nas concluídas sem evidência). Cadastro = tabela de campanhas (nova/editar/excluir) com sub-abas Frota e Usuários. O botão "Editar campanha" saiu da Gestão e foi para o Cadastro.
+- Correção: no celular as tabelas não viravam lista com rótulos (a regra `table.list td` vencia `.stack td`); agora usam `table.list.stack`.
+- **% no mapa (versão 18/12 f)**, pedido do Daniel: o Mapa de status ganhou a linha "Progresso" logo abaixo dos nomes das campanhas, com o % e uma barrinha verde de cada campanha. A linha fica fixa ao rolar. A antiga linha de % no rodapé do mapa saiu.
+- **Layout no padrão do GGP (versão 18/12 g)**, pedido do Daniel: topo grande grafite com selo "MC" e faixa amarela (igual ao GGP), barra branca fixa com botão de menu ☰ e o nome da página, e menu lateral com ícones (Mapa de status, Gestão de campanhas, Cadastro de campanhas; Configurações: Frota e Usuários). As sub-abas do Cadastro saíram (Frota e Usuários estão no menu). Indicadores no estilo do GGP (número em seta colorida). Correção: o botão "Entrar" ficava invisível na barra branca.

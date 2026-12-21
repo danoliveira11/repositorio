@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de Campanhas</title>
+<meta name="description" content="Aplicativo de gestão de campanhas de manutenção de uma frota de caminhões fora de estrada. Mostra um mapa visual em grade com o status de cada equipamento em cada campanha, percentual de conclusão, cadastro de campanhas e equipamentos, registro por TAG com OS/OM, fotos de antes e depois e exportação de relatório em PDF. Funciona no celular e no computador, com papéis de usuário (administrador, técnico, leitor).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--page:light-dark(#E7E9EC,#141619);--bg:light-dark(#FFFFFF,#1F2226);--soft:light-dark(#F4F5F7,#272B30);
+--ink:light-dark(#1D1F22,#ECEDEF);--mut:light-dark(#5E646C,#9AA0A8);--line:light-dark(#D2D6DB,#353A40);
+--y:#F2B300;--yink:#1D1F22;--acc:light-dark(#1D1F22,#F2B300);
+--band:light-dark(#24272B,#0C0D0F);--bandink:#F3F3F3;
+--s-pend:light-dark(#C9CDD2,#4A4F57);--s-prog:light-dark(#1F6FB2,#2C80C6);--s-exec:light-dark(#E8891C,#F0A040);
+--s-pen:light-dark(#D3392A,#FF6B5B);--s-ok:light-dark(#2E9E4F,#3DBA63);--s-na:light-dark(#F4F5F7,#272B30);
+--r:8px;--hf:'Barlow Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hf);font-weight:600;line-height:1.08;margin:0;letter-spacing:.2px}
+h1{font-size:clamp(28px,4.4vw,40px)}h2{font-size:clamp(21px,3vw,26px);text-transform:uppercase;letter-spacing:.6px}h3{font-size:19px}
+a{color:light-dark(#1F6FB2,#7DB8F0)}
+pre,.scroll{overflow-x:auto}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{background:var(--band);color:var(--bandink);padding:18px 20px 14px;border-bottom:6px solid var(--y);display:flex;flex-wrap:wrap;gap:8px 28px;align-items:flex-end;justify-content:space-between;
+  background-image:linear-gradient(115deg,transparent 62%,rgba(242,179,0,.07) 62% 70%,transparent 70% 76%,rgba(242,179,0,.05) 76% 82%,transparent 82%)}
+.top h1{margin:0;font-family:var(--hf);font-weight:800;font-size:clamp(28px,4.4vw,46px);line-height:.95;letter-spacing:.01em;text-transform:none}
+.top h1 span{display:block;color:var(--y);font-size:.62em;font-weight:700;margin-top:4px}
+.top h1 .sig{display:inline-block;background:var(--y);color:#1D1F22;padding:0 10px;border-radius:4px;margin-right:6px;font-weight:800}
+.top h1 .h1-sub{display:block;font:500 16px Barlow,sans-serif;color:#D7DADF;margin-top:4px;letter-spacing:0}
+.top .stamp{font-size:13px;color:#B9BDC3}
+.tabs{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:8px 20px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 2px 8px -6px rgba(0,0,0,.35)}
+.tabs-l{display:flex;gap:12px;align-items:center}
+.hamb{width:42px;height:38px;border:1px solid var(--line);background:var(--bg);border-radius:8px;display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:0}
+.hamb span{display:block;width:18px;height:2px;background:var(--ink);border-radius:1px}
+.hamb:hover{border-color:var(--mut)}
+.cur-page{font:700 21px var(--hf)}
+.me{display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.2}
+.me button{border:1px solid #4A4E55;background:#33373D;color:#F3F3F3;border-radius:6px;padding:7px 12px;min-height:38px;font-weight:500;font-size:15px}
+.me button:hover{background:#3E434A}
+.scrim{position:fixed;inset:0;background:rgba(10,12,14,.45);z-index:70}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(300px,86vw);z-index:75;background:var(--band);color:var(--bandink);display:flex;flex-direction:column;transform:translateX(-102%);transition:transform .22s ease;box-shadow:8px 0 30px rgba(0,0,0,.35);visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dr-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 14px;border-bottom:4px solid var(--y)}
+.dr-brand{font:700 18px var(--hf)}
+.dr-brand b{background:var(--y);color:#1D1F22;padding:0 7px;border-radius:3px;margin-right:4px}
+.dr-x{border:0;background:none;color:#C3C7CC;font-size:20px;padding:4px 6px}.dr-x:hover{color:#fff}
+.dr-nav{display:flex;flex-direction:column;padding:10px 8px;gap:2px;overflow:auto;flex:1}
+.dr-nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-left:4px solid transparent;border-radius:6px;color:#D7DADF;font:600 19px var(--hf);text-decoration:none}
+.dr-nav a:hover{background:rgba(255,255,255,.06);color:#fff}
+.dr-nav a.on{background:rgba(242,179,0,.12);color:#fff;border-left-color:var(--y)}
+.dr-nav svg{flex:none;opacity:.85}
+.dr-sec{margin:14px 12px 4px;font:700 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8E949B}
+.dr-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#A9AEB5}
+@media(max-width:600px){.top{padding:14px 16px 12px}.tabs{padding:8px 12px}.cur-page{font-size:18px}.me span{display:none}}
+main.wrap{padding-top:24px;padding-bottom:60px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:9px 14px;min-height:44px;font-weight:500}
+.btn.pri{background:var(--y);border-color:var(--y);color:var(--yink);font-weight:600}
+.btn.pri:hover{filter:brightness(.95)}
+.btn.dan{color:var(--s-pen);border-color:var(--s-pen)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:6px 13px;min-height:38px;font-size:14px}
+.chip.on{background:var(--band);color:#fff;border-color:var(--band);box-shadow:inset 0 -3px 0 var(--y)}
+.kick{font:600 13px var(--hf);text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:4px}
+.subtabs{margin:2px 0 16px}.subtabs a{text-decoration:none;color:inherit}
+tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
+.tag{white-space:nowrap}
+.nofoto{font-size:12px;color:var(--s-pen);font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 22px}
+.kpi{--k:var(--y);position:relative;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:0 0 13px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 12px 20px -16px rgba(0,0,0,.6)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--k),color-mix(in srgb,var(--k) 35%,transparent))}
+.kpi::after{content:"";position:absolute;right:11px;top:11px;width:22px;height:22px;border-radius:50%;border:3px solid var(--k);background:color-mix(in srgb,var(--k) 18%,var(--bg))}
+.kpi b{order:-1;align-self:flex-start;max-width:calc(100% - 30px);padding:11px 34px 10px 16px;color:#fff;font:700 28px/1 var(--hf);white-space:nowrap;font-variant-numeric:tabular-nums;background:linear-gradient(135deg,color-mix(in srgb,var(--k) 72%,#fff),var(--k) 70%);clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%)}
+.kpi span{display:block;padding:11px 14px 0 16px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);line-height:1.3}
+.kpi.r{--k:var(--s-pen)}.kpi.g{--k:var(--s-ok)}.kpi.b{--k:var(--s-prog)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+/* mapa */
+.mapa{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);max-height:72vh;overflow:auto}
+.mapa table{border-collapse:separate;border-spacing:0;font-size:13px}
+.mapa th,.mapa td{padding:0;border-bottom:1px solid var(--line);border-right:1px solid var(--line);background:var(--bg)}
+.mapa thead th{position:sticky;top:0;z-index:2;vertical-align:bottom;background:var(--soft)}
+.mapa thead th.c{height:150px;width:34px;min-width:34px}
+.mapa thead th.c a{writing-mode:vertical-rl;transform:rotate(180deg);display:block;padding:8px 7px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;max-height:146px;overflow:hidden;text-overflow:ellipsis}
+.mapa th.t{position:sticky;left:0;z-index:1;text-align:left;padding:0 10px;white-space:nowrap;font-weight:600;min-width:74px}
+.mapa thead th.t{z-index:3}
+.mapa thead tr.pcrow th{top:150px;vertical-align:middle;background:var(--bg);border-bottom:2px solid var(--band)}
+.mapa thead tr.pcrow th.t{font:600 11px var(--hf);text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.mapa th.pc{padding:5px 0 4px;text-align:center}
+.mapa th.pc b{display:block;font:700 13px/1 var(--hf)}.mapa th.pc small{font-size:9px}
+.mapa th.pc i{display:block;width:8px;height:26px;margin:4px auto 0;background:var(--soft);border:1px solid var(--line);position:relative;border-radius:2px;overflow:hidden}
+.mapa th.pc u{position:absolute;left:0;right:0;bottom:0;background:var(--s-ok)}
+.mapa td button{display:block;width:34px;height:30px;border:0;padding:0;border-radius:0}
+.mapa tfoot th,.mapa tfoot td{position:sticky;bottom:0;background:var(--soft);font-size:11px;text-align:center;padding:6px 0;font-weight:600}
+.cell-na{background:repeating-linear-gradient(45deg,var(--s-na),var(--s-na) 4px,var(--line) 4px,var(--line) 5px)!important}
+/* barras */
+.bars{display:grid;gap:8px;margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 52px;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font-size:14px}
+.bar .tr{height:16px;background:var(--soft);border-radius:4px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 46px}.bar .tr{grid-column:1/-1;grid-row:2}}
+section{margin-top:30px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.lead{color:var(--mut);max-width:70ch;margin:8px 0 0}
+/* campanhas */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px;margin-top:16px}
+.card{border:1px solid var(--line);border-top:4px solid var(--y);border-radius:var(--r);padding:16px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card:hover{border-color:var(--acc)}
+.card h3{font-size:18px}
+.card .p{font:700 32px/1 var(--hf)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:4px;text-transform:uppercase;letter-spacing:.4px;background:var(--soft);color:var(--mut)}
+.tag.Em{background:light-dark(#FFF2A0,#4A4215);color:light-dark(#4D4100,#FFE68C)}
+.tag.Co{background:light-dark(#dff3e8,#0f2e1f);color:var(--s-ok)}
+.sts{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;white-space:nowrap}
+.sts i{width:11px;height:11px;border-radius:3px;display:inline-block}
+.mini{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--soft)}
+.mini i{display:block;height:100%}
+/* tabela */
+table.list{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+table.list th{text-align:left;font-weight:600;color:var(--bandink);background:var(--band);font-size:12px;text-transform:uppercase;letter-spacing:.5px;padding:10px 8px}
+table.list td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table.list tbody tr{cursor:pointer}
+table.list tbody tr:hover td{background:var(--soft)}
+.ph{display:flex;gap:4px}.ph img{width:38px;height:38px;object-fit:cover;border-radius:5px}
+.muted{color:var(--mut)}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+.big{font:700 68px/1 var(--hf);text-align:right}
+.big small{display:block;font:500 13px Barlow,sans-serif;color:var(--mut)}
+@media(max-width:600px){.head{grid-template-columns:1fr}.big{text-align:left}}
+.notice{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--y);padding:12px 14px;border-radius:6px;margin:14px 0;font-size:15px}
+.notice.err{border-color:var(--s-pen)}
+.search{border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;background:var(--bg);width:220px}
+/* dialog */
+dialog{border:0;border-radius:var(--r);border-top:5px solid var(--y);padding:0;width:min(640px,96vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:1}
+.dh h3{flex:1;text-transform:uppercase;letter-spacing:.5px}
+.db{padding:16px 18px;display:grid;gap:14px}
+.df{display:flex;gap:10px;justify-content:flex-end;padding:14px 18px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg);flex-wrap:wrap}
+label{display:grid;gap:5px;font-size:14px;font-weight:500}
+label input,label select,label textarea{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg);font-weight:400;min-height:44px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:2px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:44px;font-size:14px;display:flex;align-items:center;gap:6px}
+.seg button.on{border-color:var(--ink);font-weight:600}
+.fotos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fbox{border:1px dashed var(--line);border-radius:10px;padding:10px}
+.fbox h4{margin:0 0 8px;font-size:14px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.thumbs div{position:relative}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;cursor:zoom-in}
+.thumbs button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:14px;line-height:1}
+.addf{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--mut);cursor:pointer;text-align:center;padding:4px}
+.addf input{display:none}
+@media(max-width:520px){.fotos{grid-template-columns:1fr}}
+.tagsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
+.tagsel label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px}
+.tagsel input{min-height:auto;width:18px;height:18px}
+.lb img{max-width:92vw;max-height:84vh;display:block}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+.login{position:fixed;inset:0;background:linear-gradient(180deg,var(--band) 0 60%,var(--y) 60% calc(60% + 6px),var(--page) calc(60% + 6px));display:grid;place-items:center;z-index:50;padding:16px}
+.login form{background:var(--bg);border-radius:var(--r);border-top:5px solid var(--y);box-shadow:0 18px 50px #0005;padding:26px;width:min(380px,100%);display:grid;gap:14px}
+.err{color:var(--s-pen);font-size:14px;min-height:1em}
+.hist{font-size:13px;color:var(--mut);display:grid;gap:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table.list{font-size:13px}.stack thead{display:none}table.list.stack tr{display:grid;padding-inline:10px;padding-block:10px;border-bottom:1px solid var(--line)}table.list.stack td{padding-inline-end:10px;display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.search{width:100%}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="login" id="login" hidden><form id="fLogin">
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 g</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
+  <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
+  <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
+  <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
+</form></div>
+<header class="top">
+  <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
+  <div class="stamp">versão 18/12 g</div>
+</header>
+<div class="tabs" id="tbar">
+  <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
+  <div class="tools me" id="me"></div>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Menu" aria-hidden="true">
+  <div class="dr-head"><span class="dr-brand"><b>MC</b> Mapa de Campanhas</span><button class="dr-x" id="menuClose" aria-label="Fechar menu">✕</button></div>
+  <nav class="dr-nav" id="nav">
+    <a href="#painel" data-r="painel"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Mapa de status</a>
+    <a href="#gestao" data-r="gestao"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Gestão de campanhas</a>
+    <a href="#cadastro" data-r="cadastro"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Cadastro de campanhas</a>
+    <div class="dr-sec">Configurações</div>
+    <a href="#frota" data-r="frota"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13l5 5v5H3zM7 17a2 2 0 1 0 0 .01M17 17a2 2 0 1 0 0 .01"/></svg>Frota</a>
+    <a href="#usuarios" data-r="usuarios"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19c0-2.8-1.8-4-4-4s-4 1.2-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>Usuários</a>
+  </nav>
+  <div class="dr-foot" id="drFoot"></div>
+</aside>
+<main class="wrap" id="view"><p class="muted">Carregando campanhas…</p></main>
+
+<dialog id="dlgReg"><form method="dialog" id="fReg">
+  <div class="dh"><h3 id="regTitle">Registro</h3><button type="button" class="btn" data-close>Fechar</button></div>
+  <div class="db">
+    <div><div style="font-size:14px;font-weight:500;margin-bottom:6px">Status</div><div class="seg" id="regSt"></div></div>
+    <div class="g2">
+      <label>Data de execução<input type="date" id="regD"></label>
+      <label>OS / OM<input id="regOs" inputmode="text" placeholder="Ex.: 00A703925501"></label>
+    </div>
+    <label>Responsável<input id="regR" placeholder="Nome de quem executou"></label>
+    <label>Observação<textarea id="regO" rows="3"></textarea></label>
+    <div id="regX" class="g2"></div>
+    <div class="fotos">
+      <div class="fbox"><h4>Foto antes</h4><div class="thumbs" id="fa"></div></div>
+      <div class="fbox"><h4>Foto depois</h4><div class="thumbs" id="fd"></div></div>
+    </div>
+    <div class="hist" id="regH"></div>
+  </div>
+  <div class="df"><span class="muted" id="regMsg" style="margin-right:auto;font-size:14px"></span><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri" id="regSave">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgCamp"><form method="dialog" id="fCamp">
+  <div class="dh"><h3 id="campTitle">Nova campanha</h3><button type="button" class="btn" data-close>Fechar</button></div>
+  <div class="db">
+    <label>Nome da campanha<input id="cNome" required></label>
+    <div class="g2">
+      <label>Sigla (aparece no mapa)<input id="cSigla" maxlength="18" required></label>
+      <label>Data de início<input type="date" id="cIni"></label>
+      <label>Status<select id="cSt"><option>Planejada</option><option>Em andamento</option><option>Concluída</option><option>Cancelada</option></select></label>
+    </div>
+    <label>Descrição<textarea id="cDesc" rows="2"></textarea></label>
+    <div><div class="row" style="margin-bottom:6px"><b style="font-size:14px">Equipamentos (TAGs)</b><span class="sp"></span><span id="cFrotaBtns" class="chips"></span></div><div class="tagsel" id="cTags"></div></div>
+    <label>Campos extras (um por linha; termine com “:n” para número)<textarea id="cCampos" rows="3" placeholder="Horímetro (h):n&#10;Tipo de mitigação"></textarea></label>
+  </div>
+  <div class="df"><button type="button" class="btn dan" id="cDel" style="margin-right:auto">Excluir campanha</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Salvar campanha</button></div>
+</form></dialog>
+
+<dialog id="dlgEq"><form method="dialog" id="fEq">
+  <div class="dh"><h3 id="eqTitle">Equipamento</h3><button type="button" class="btn" data-close>Fechar</button></div>
+  <div class="db g2">
+    <label>TAG<input id="eTag" required placeholder="CA140"></label>
+    <label>Nº de série<input id="eSer"></label>
+    <label>Frota / modelo<input id="eFr" placeholder="794AC"></label>
+    <label>Potência (HP)<input id="eHp" inputmode="numeric"></label>
+  </div>
+  <div class="df"><button type="button" class="btn dan" id="eDel" style="margin-right:auto">Remover</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgOk"><div class="dh"><h3 id="okTitle">Confirmar</h3></div><div class="db" id="okBody"></div><div class="df"><button class="btn" id="okNo">Cancelar</button><button class="btn dan" id="okYes">Confirmar</button></div></dialog>
+<dialog id="dlgLb" class="lb"><img id="lbImg" alt="Foto ampliada"><div class="df"><button class="btn" data-close>Fechar</button></div></dialog>
+<dialog id="dlgSenha"><form id="fSenha"><div class="dh"><h3>Trocar senha</h3><button type="button" class="btn" data-close>Fechar</button></div><div class="db"><label>Nova senha (mínimo 8)<input type="password" id="nsPass" autocomplete="new-password"></label><div class="err" id="nsErr"></div></div><div class="df"><button class="btn pri">Salvar senha</button></div></form></dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ST=['Pendente','Programado','Em execução','Com pendência','Concluído','N/A'];
+const SV={'Pendente':'--s-pend','Programado':'--s-prog','Em execução':'--s-exec','Com pendência':'--s-pen','Concluído':'--s-ok','N/A':'--s-na'};
+const PAP={admin:'Administrador',tecnico:'Técnico',leitor:'Leitor'};
+const S={camps:{},equip:{},usr:{},perfil:null,loaded:false,err:'',uid:null,role:'leitor',fil:'Em andamento',frota:'Todas',cf:'Todos',q:''};
+const CONFIG={SUPABASE_URL:'https://ldvzqlnkkfbokydudlij.supabase.co',
+  SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkdnpxbG5ra2Zib2t5ZHVkbGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MDc0OTksImV4cCI6MjEwODA4MzQ5OX0.wAzkutJVaDvumZgmrNrhoq18lfa51Tk_oIUTNyWeB9k',
+  DOMINIO_LOGIN:'ggp.local',BUCKET:'campanhas-fotos'};
+let sb=null;const DBX=t=>sb.schema('campanhas').from(t);const PERF={};const URLS=new Map();
+const $=i=>document.getElementById(i);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const col=s=>`var(${SV[s]||'--s-pend'})`;
+const fmtD=d=>d?d.split('-').reverse().join('/'):'';
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)};
+const can=r=>r==='admin'?S.role==='admin':r==='edit'?(S.role==='admin'||S.role==='tecnico'):true;
+const tagSort=(a,b)=>a.localeCompare(b,'pt',{numeric:true});
+function stats(c){const v=Object.values(c.tags||{});const cnt={};ST.forEach(s=>cnt[s]=0);v.forEach(x=>cnt[x.s||'Pendente']=(cnt[x.s||'Pendente']||0)+1);const n=v.length-cnt['N/A'];const k=cnt['Concluído'];const ev=v.filter(x=>(x.fa||[]).length||(x.fd||[]).length).length;return{n,k,ev,p:n?Math.round(100*k/n):0,cnt,tot:v.length}}
+const campList=()=>Object.entries(S.camps).sort((a,b)=>(a[1].ordem||999)-(b[1].ordem||999)||a[1].nome.localeCompare(b[1].nome));
+const miniBar=st=>`<div class="mini">${['Concluído','Em execução','Programado','Com pendência'].map(s=>st.cnt[s]?`<i style="width:${100*st.cnt[s]/st.tot}%;background:${col(s)}"></i>`:'').join('')}</div>`;
+const stsTag=s=>`<span class="sts"><i style="background:${col(s)};${s==='N/A'?'border:1px solid var(--line)':''}"></i>${esc(s)}</span>`;
+const blob=p=>URLS.get(p)?.u||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+async function signAll(paths){const now=Date.now();const need=[...new Set(paths)].filter(p=>p&&!(URLS.get(p)?.x>now));
+  if(need.length&&sb){const {data}=await sb.storage.from(CONFIG.BUCKET).createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)URLS.set(d.path,{u:d.signedUrl,x:now+3300e3})})}
+  document.querySelectorAll('img[data-p]').forEach(i=>{const u=URLS.get(i.dataset.p)?.u;if(u&&i.src!==u)i.src=u})}
+const nomeDe=id=>{const p=PERF[id];return p?(p.nome||p.usuario):''};
+
+/* ---------- views ---------- */
+const NAV={painel:'painel',gestao:'gestao',campanhas:'gestao',cadastro:'cadastro',frota:'frota',usuarios:'usuarios'};
+const TIT={painel:'Mapa de status',gestao:'Gestão de campanhas',cadastro:'Cadastro de campanhas',frota:'Frota',usuarios:'Usuários'};
+function abrirMenu(){$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');($('nav').querySelector('a.on')||$('nav').querySelector('a')).focus()}
+function fecharMenu(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
+function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===r);a.toggleAttribute('aria-current',a.dataset.r===r)});$('curPage').textContent=TIT[r]||'';fecharMenu();scrollTo(0,0);render()}
+function render(){
+  const v=$('view');
+  if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
+  const h=location.hash.slice(1)||'painel';
+  if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
+  ({painel:vPainel,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
+}
+function vPainel(){
+  const all=campList();
+  const camps=all.filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
+  const act=all.filter(([,c])=>c.status==='Em andamento');
+  let n=0,k=0,pen=0,prog=0;act.forEach(([,c])=>{const s=stats(c);n+=s.n;k+=s.k;pen+=s.cnt['Com pendência'];prog+=s.cnt['Programado']});
+  const g=n?Math.round(100*k/n):0;
+  const frotas=['Todas',...new Set(Object.values(S.equip).map(e=>e.frota||'—'))];
+  const tags=new Set();camps.forEach(([,c])=>Object.keys(c.tags||{}).forEach(t=>tags.add(t)));
+  const rows=[...tags].filter(t=>S.frota==='Todas'||(S.equip[t]?.frota||'—')===S.frota).sort(tagSort);
+  $('view').innerHTML=`
+  <h1>${g}% das campanhas em andamento concluídas</h1>
+  <p class="lead">${k} de ${n} aplicações feitas em ${act.length} campanhas ativas. Toque em qualquer quadrado do mapa para registrar status, OS/OM e fotos.</p>
+  <div class="kpis">
+    <div class="kpi"><b>${act.length}</b><span>campanhas em andamento</span></div>
+    <div class="kpi g"><b>${k}</b><span>aplicações concluídas</span></div>
+    <div class="kpi b"><b>${prog}</b><span>com OS/OM programada</span></div>
+    <div class="kpi r"><b>${pen}</b><span>com pendência (BL, peça, anomalia)</span></div>
+  </div>
+  <div class="row"><div class="chips" id="fil">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div><span class="sp"></span>
+  <select class="search" id="frSel" aria-label="Frota" style="width:auto">${frotas.map(f=>`<option ${S.frota===f?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+  <div class="legend">${ST.map(s=>`<span><i class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}"></i>${s}</span>`).join('')}</div>
+  ${camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
+  <tr class="pcrow"><th class="t">Progresso</th>${camps.map(([id,c])=>{const s=stats(c);return`<th class="pc" title="${esc(c.nome)}: ${s.k} de ${s.n} concluídos"><b>${s.p}<small>%</small></b><i><u style="height:${s.p}%"></u></i></th>`}).join('')}</tr></thead>
+  <tbody>${rows.map(t=>`<tr><th class="t">${esc(t)}</th>${camps.map(([id,c])=>{const r=c.tags?.[t];if(!r)return'<td></td>';const s=r.s||'Pendente';return`<td><button data-c="${esc(id)}" data-t="${esc(t)}" class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}" title="${esc(t)} · ${esc(c.sigla)}: ${esc(s)}${r.os?' · OS '+esc(r.os):''}" aria-label="${esc(t)} ${esc(c.sigla)} ${esc(s)}"></button></td>`}).join('')}</tr>`).join('')}</tbody>
+</table></div>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}
+  <section><h2>Conclusão por campanha</h2>
+  <div class="bars">${camps.map(([id,c])=>({id,c,s:stats(c)})).sort((a,b)=>b.s.p-a.s.p).map(({id,c,s})=>`<a class="bar" href="#c-${esc(id)}"><span title="${esc(c.nome)}">${esc(c.nome)}</span><div class="tr">${['Concluído','Em execução','Programado','Com pendência'].map(x=>s.cnt[x]?`<i style="width:${100*s.cnt[x]/(s.n||1)}%;background:${col(x)}"></i>`:'').join('')}</div><b>${s.p}%</b></a>`).join('')}</div></section>`;
+}
+function vCamps(){
+  const l=campList().filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
+  $('view').innerHTML=`<h1>Execução e evidências</h1><p class="lead">Escolha a campanha para registrar, por TAG, o status, a OS/OM e as fotos de evidência (antes e depois).</p>
+  <div class="chips" id="fil" style="margin-top:14px">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
+  <div class="cards">${l.map(([id,c])=>{const s=stats(c);return`<a class="card" href="#c-${esc(id)}"><div class="row"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${c.inicio?'Início '+fmtD(c.inicio):''}</span></div><h3>${esc(c.nome)}</h3><div class="row"><span class="p">${s.p}%</span><span class="muted" style="font-size:14px">${s.k} de ${s.n} concluídos · ${s.ev} com foto${s.cnt['Com pendência']?` · <span style="color:var(--s-pen)">${s.cnt['Com pendência']} pendência(s)</span>`:''}</span></div>${miniBar(s)}</a>`}).join('')||'<p class="muted">Nenhuma campanha.</p>'}</div>`;
+}
+function vCamp(id){
+  const c=S.camps[id],s=stats(c);
+  const campos=c.campos||[];
+  const tags=Object.keys(c.tags||{}).sort(tagSort).filter(t=>(S.cf==='Todos'||(c.tags[t].s||'Pendente')===S.cf)&&(!S.q||t.toLowerCase().includes(S.q.toLowerCase())||(c.tags[t].os||'').includes(S.q)));
+  $('view').innerHTML=`<p><a href="#gestao">← Gestão de campanhas</a></p>
+  <div class="head"><div><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span>
+  <h1 style="margin-top:8px">${esc(c.nome)}</h1>
+  <p class="lead">${c.inicio?'Início em '+fmtD(c.inicio)+'. ':''}${esc(c.desc||'')}</p></div>
+  <div class="big">${s.p}%<small>${s.k} de ${s.n} concluídos${s.cnt['N/A']?` · ${s.cnt['N/A']} N/A`:''}</small></div></div>
+  <div style="margin:14px 0">${miniBar(s)}</div>
+  <div class="row"><button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span><span class="sp"></span><span class="muted" style="font-size:14px">${s.ev} de ${s.n} TAGs com foto de evidência${can('edit')?' · toque na linha para registrar':''}</span></div>
+  <div class="row" style="margin-top:16px"><div class="chips" id="cfil">${['Todos',...ST].map(f=>`<button class="chip ${S.cf===f?'on':''}" data-cf="${f}">${f}${f!=='Todos'?' ('+s.cnt[f]+')':''}</button>`).join('')}</div><span class="sp"></span><input class="search" id="q" placeholder="Buscar TAG ou OS" value="${esc(S.q)}"></div>
+  <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Status</th><th>Data</th><th>OS / OM</th><th>Responsável</th><th>Observação</th>${campos.length&&campos.length<=3?campos.map(f=>`<th>${esc(f.n)}</th>`).join(''):''}<th>Evidências</th></tr></thead>
+  <tbody>${tags.map(t=>{const r=c.tags[t];const ph=[...(r.fa||[]).slice(0,1),...(r.fd||[]).slice(0,1)];return`<tr data-t="${esc(t)}"><td data-l="TAG"><b>${esc(t)}</b></td><td data-l="Série">${esc(S.equip[t]?.serie||'')}</td><td data-l="Status">${stsTag(r.s||'Pendente')}</td><td data-l="Data">${fmtD(r.d)}</td><td data-l="OS / OM">${esc(r.os||'')}</td><td data-l="Responsável">${esc(r.r||'')}</td><td data-l="Observação">${esc(r.o||'')}${campos.length>3&&r.x?`<div class="muted" style="font-size:12px">${esc(Object.entries(r.x).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}</td>${campos.length&&campos.length<=3?campos.map(f=>`<td>${esc(r.x?.[f.n]??'')}</td>`).join(''):''}<td data-l="Evidências">${ph.length?`<div class="ph">${ph.map(p=>`<img src="${blob(p)}" data-p="${esc(p)}" alt="" loading="lazy">`).join('')}</div><div class="muted" style="font-size:12px">${(r.fa||[]).length} antes · ${(r.fd||[]).length} depois</div>`:(r.s==='Concluído'?'<span class="nofoto">Sem foto</span>':'')}</td></tr>`}).join('')}</tbody></table>`;
+  signAll(tags.flatMap(t=>[...(c.tags[t].fa||[]).slice(0,1),...(c.tags[t].fd||[]).slice(0,1)]));
+}
+function cadTabs(){return''}
+function vCad(){
+  const l=campList();
+  $('view').innerHTML=`${cadTabs('cadastro')}<div class="row"><h1 style="margin-right:auto">Campanhas cadastradas</h1>${can('admin')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
+  <p class="lead">${l.length} campanhas. ${can('admin')?'Toque numa linha para editar nome, status, TAGs da frota e campos extras.':'Só administradores alteram o cadastro.'}</p>
+  <table class="list stack"><thead><tr><th>Campanha</th><th>Sigla</th><th>Status</th><th>Início</th><th>TAGs</th><th>Campos extras</th><th>%</th></tr></thead><tbody>${l.map(([id,c])=>{const s=stats(c);return`<tr data-cad="${esc(id)}"><td data-l="Campanha"><b>${esc(c.nome)}</b></td><td data-l="Sigla">${esc(c.sigla||'')}</td><td data-l="Status"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span></td><td data-l="Início">${fmtD(c.inicio)}</td><td data-l="TAGs">${Object.keys(c.tags||{}).length}</td><td data-l="Campos extras">${(c.campos||[]).length||''}</td><td data-l="%">${s.p}%</td></tr>`}).join('')}</tbody></table>`;
+}
+function vFrota(){
+  const l=Object.entries(S.equip).sort((a,b)=>tagSort(a[0],b[0]));
+  $('view').innerHTML=`${cadTabs('frota')}<div class="row"><h1 style="margin-right:auto">Frota</h1>${can('admin')?'<button class="btn pri" id="newE">+ Equipamento</button>':''}</div>
+  <p class="lead">${l.length} equipamentos cadastrados. Cada TAG mostra quantas campanhas ativas ainda estão pendentes nela.</p>
+  <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Frota</th><th>HP</th><th>Campanhas ativas</th><th>Pendentes</th></tr></thead><tbody>${l.map(([t,e])=>{let a=0,p=0;Object.values(S.camps).forEach(c=>{if(c.status==='Em andamento'&&c.tags?.[t]){a++;if(!['Concluído','N/A'].includes(c.tags[t].s))p++}});return`<tr data-e="${esc(t)}"><td><b>${esc(t)}</b></td><td>${esc(e.serie||'')}</td><td>${esc(e.frota||'')}</td><td>${esc(e.hp??'')}</td><td>${a}</td><td>${p?`<b style="color:var(--s-pen)">${p}</b>`:'0'}</td></tr>`}).join('')}</tbody></table>`;
+}
+async function vUsers(){
+  const adm=can('admin');const dono=S.perfil==='dono';
+  const l=Object.entries(PERF).sort((a,b)=>(a[1].nome||a[1].usuario||'').localeCompare(b[1].nome||b[1].usuario||''));
+  const papelDe=(id,p)=>p.perfil==='dono'?'admin':(S.usr[id]||'leitor');
+  $('view').innerHTML=`${cadTabs('usuarios')}<h1>Usuários</h1>
+  <p class="lead">Você está como <b>${PAP[S.role]}</b>. O login é o mesmo do GGP. Administradores cadastram campanhas, frota e papéis; técnicos registram status, OS/OM e fotos; leitores só consultam e exportam relatórios. Quem é Dono no GGP é sempre administrador aqui.</p>
+  ${dono?`<form id="fNovo" class="g2" style="margin:18px 0;align-items:end;border:1px solid var(--line);border-radius:12px;padding:14px">
+    <label>Novo usuário (login)<input id="nuUser" autocapitalize="none" placeholder="joao.silva" required></label>
+    <label>Nome<input id="nuNome" required></label>
+    <label>Senha inicial<input id="nuSenha" type="password" minlength="8" required></label>
+    <label>Papel aqui<select id="nuPapel"><option value="tecnico">Técnico</option><option value="leitor">Leitor</option><option value="admin">Administrador</option></select></label>
+    <button class="btn pri">Criar usuário</button><span class="muted" style="font-size:13px">Entra no GGP como Visualizador.</span></form>`:''}
+  <table class="list stack"><thead><tr><th>Pessoa</th><th>Login</th><th>Papel no app</th></tr></thead><tbody>${l.map(([id,p])=>{const pap=papelDe(id,p);return`<tr><td><b>${esc(p.nome||p.usuario)}</b>${id===S.uid?' (você)':''}</td><td>${esc(p.usuario||'')}</td><td>${adm&&p.perfil!=='dono'?`<select data-u="${esc(id)}" class="search" style="width:auto">${Object.entries(PAP).map(([k,v])=>`<option value="${k}" ${pap===k?'selected':''}>${v}</option>`).join('')}</select>`:PAP[pap]+(p.perfil==='dono'?' (Dono do GGP)':'')}</td></tr>`}).join('')}</tbody></table>`;
+}
+/* ---------- registro (tag) ---------- */
+let E=null;
+function openReg(cid,tag){
+  const c=S.camps[cid];if(!c)return;const r=c.tags[tag]||{s:'Pendente'};
+  E={cid,tag,s:r.s||'Pendente',fa:[...(r.fa||[])],fd:[...(r.fd||[])],up:0};
+  const ro=!can('edit');
+  $('regTitle').textContent=`${tag} · ${c.sigla||c.nome}`;
+  $('regD').value=r.d||'';$('regOs').value=r.os||'';$('regR').value=r.r||'';$('regO').value=r.o||'';
+  $('regX').innerHTML=(c.campos||[]).map((f,i)=>`<label>${esc(f.n)}<input id="rx${i}" ${f.t==='numero'?'inputmode="decimal"':''} value="${esc(r.x?.[f.n]??'')}"></label>`).join('');
+  const hs=(r.h||[]).slice(-6).reverse();
+  hidHist(hs);
+  ['regD','regOs','regR','regO'].forEach(i=>$(i).disabled=ro);(c.campos||[]).forEach((f,i)=>$('rx'+i).disabled=ro);
+  $('regSave').hidden=ro;$('regMsg').textContent=ro?'Somente leitura (papel Leitor)':'';
+  segDraw();fotoDraw();$('dlgReg').showModal();
+}
+function hidHist(hs){const el=$('regH');if(!hs.length){el.innerHTML='';return}el.innerHTML='<b>Histórico</b>'+hs.map(h=>`<div>${new Date(h.t).toLocaleString('pt-BR')} · ${esc(h.s)} · ${esc(nomeDe(h.u)||'Alguém')}</div>`).join('')}
+function segDraw(){const ro=!can('edit');$('regSt').innerHTML=ST.map(s=>`<button type="button" data-s="${s}" class="${E.s===s?'on':''}" ${ro?'disabled':''}><i style="width:12px;height:12px;border-radius:3px;display:inline-block;background:${col(s)};border:1px solid var(--line)"></i>${s}</button>`).join('')}
+function fotoDraw(){const ro=!can('edit');for(const k of['fa','fd'])$(k).innerHTML=E[k].map((p,i)=>`<div><img src="${blob(p)}" data-p="${esc(p)}" data-lb="${esc(p)}" alt="Foto ${k==='fa'?'antes':'depois'}">${ro?'':`<button type="button" data-rm="${k}:${i}" aria-label="Remover foto">×</button>`}</div>`).join('')+(ro?'':`<label class="addf">+ Foto<input type="file" accept="image/*" capture="environment" multiple data-add="${k}"></label>`);signAll([...E.fa,...E.fd])}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const m=1600,sc=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    return await new Promise(ok=>cv.toBlob(b=>ok(b||file),'image/jpeg',.82));}catch{return file}finally{URL.revokeObjectURL(url)}
+}
+async function addFotos(k,files){
+  E.up+=files.length;$('regMsg').textContent='Enviando foto…';$('regSave').disabled=true;
+  for(const f of files){try{const b=await shrink(f);const path=`${E.cid}/${E.tag}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const {error}=await sb.storage.from(CONFIG.BUCKET).upload(path,b,{contentType:'image/jpeg'});if(error)throw error;E[k].push(path);fotoDraw()}catch(e){toast('Falha ao enviar foto: '+(e?.message||''))}E.up--}
+  $('regMsg').textContent='';$('regSave').disabled=false;
+}
+async function saveReg(){
+  if(!E||E.up>0)return;const c=S.camps[E.cid];const old=c.tags[E.tag]||{};
+  const x={};(c.campos||[]).forEach((f,i)=>{let v=$('rx'+i).value.trim();if(f.t==='numero'&&v!==''){const n=Number(v.replace(',','.'));if(!isNaN(n))v=n}x[f.n]=v});
+  const rec={s:E.s,d:$('regD').value||'',os:$('regOs').value.trim(),r:$('regR').value.trim(),o:$('regO').value.trim(),fa:E.fa,fd:E.fd,t:Date.now(),u:S.uid||''};
+  if(c.campos?.length)rec.x=x;
+  if(E.s==='Concluído'&&!rec.d)rec.d=today();
+  rec.h=[...(old.h||[]),{t:rec.t,u:rec.u,s:rec.s}].slice(-15);
+  $('regSave').disabled=true;$('regMsg').textContent='Salvando…';
+  const rem=[...(old.fa||[]),...(old.fd||[])].filter(x=>!rec.fa.includes(x)&&!rec.fd.includes(x));
+  try{const {error}=await DBX('registros').upsert({id:E.cid+'|'+E.tag,campanha:E.cid,tag:E.tag,data:rec,updated_by:S.uid,updated_at:new Date().toISOString()});if(error)throw error;
+    c.tags[E.tag]=rec;if(rem.length)sb.storage.from(CONFIG.BUCKET).remove(rem);$('dlgReg').close();toast(`${E.tag} salvo`);render()}
+  catch(e){$('regMsg').textContent=/row-level|permission|42501/i.test(e?.message||e?.code||'')?'Sem permissão para salvar.':'Não foi possível salvar. Tente de novo.'}
+  finally{$('regSave').disabled=false}
+}
+
+/* ---------- campanha (cadastro) ---------- */
+let CE=null;
+function openCamp(id){
+  CE=id||null;const c=id?S.camps[id]:{nome:'',sigla:'',desc:'',inicio:today(),status:'Em andamento',tags:{},campos:[]};
+  $('campTitle').textContent=id?'Editar campanha':'Nova campanha';
+  $('cNome').value=c.nome;$('cSigla').value=c.sigla||'';$('cDesc').value=c.desc||'';$('cIni').value=c.inicio||'';$('cSt').value=c.status||'Em andamento';
+  $('cCampos').value=(c.campos||[]).map(f=>f.n+(f.t==='numero'?':n':'')).join('\n');
+  const sel=new Set(id?Object.keys(c.tags):Object.entries(S.equip).filter(([,e])=>e.frota==='794AC').map(([t])=>t));
+  const all=[...new Set([...Object.keys(S.equip),...Object.keys(c.tags||{})])].sort(tagSort);
+  $('cTags').innerHTML=all.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${sel.has(t)?'checked':''}>${esc(t)}</label>`).join('');
+  const frs=[...new Set(Object.values(S.equip).map(e=>e.frota).filter(Boolean))];
+  $('cFrotaBtns').innerHTML=frs.map(f=>`<button type="button" class="chip" data-fr="${esc(f)}">${esc(f)}</button>`).join('')+'<button type="button" class="chip" data-fr="">Nenhum</button>';
+  $('cDel').hidden=!id;$('dlgCamp').showModal();
+}
+async function saveCamp(){
+  const nome=$('cNome').value.trim(),sigla=$('cSigla').value.trim();if(!nome||!sigla)return;
+  const campos=$('cCampos').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/:n$/i.test(l)?{n:l.replace(/:n$/i,'').trim(),t:'numero'}:{n:l,t:'texto'});
+  const chosen=[...$('cTags').querySelectorAll('input:checked')].map(i=>i.value);
+  const id=CE||('c'+Date.now().toString(36));
+  const base=CE?S.camps[CE]:{ordem:Object.keys(S.camps).length+1,tags:{}};
+  const {tags:old={},...meta}=base;const now=new Date().toISOString();
+  const data={...meta,nome,sigla,desc:$('cDesc').value.trim(),inicio:$('cIni').value||'',status:$('cSt').value,campos};
+  const add=chosen.filter(t=>!old[t]),del=Object.keys(old).filter(t=>!chosen.includes(t));
+  try{let {error}=await DBX('campanhas').upsert({id,data,updated_by:S.uid,updated_at:now});if(error)throw error;
+    if(add.length){({error}=await DBX('registros').insert(add.map(t=>({id:id+'|'+t,campanha:id,tag:t,data:{s:'Pendente'},updated_by:S.uid,updated_at:now}))));if(error)throw error}
+    if(del.length){({error}=await DBX('registros').delete().in('id',del.map(t=>id+'|'+t)));if(error)throw error}
+    $('dlgCamp').close();toast('Campanha salva');await carregar();render()}
+  catch(e){toast('Não foi possível salvar: '+(e?.message||''))}
+}
+function confirmar(t,b){return new Promise(ok=>{$('okTitle').textContent=t;$('okBody').textContent=b;const d=$('dlgOk');d.showModal();$('okYes').onclick=()=>{d.close();ok(true)};$('okNo').onclick=()=>{d.close();ok(false)}})}
+
+/* ---------- frota ---------- */
+let EE=null;
+function openEq(t){EE=t||null;const e=t?S.equip[t]:{};$('eqTitle').textContent=t?'Editar '+t:'Novo equipamento';$('eTag').value=t||'';$('eTag').disabled=!!t;$('eSer').value=e.serie||'';$('eFr').value=e.frota||'794AC';$('eHp').value=e.hp??'';$('eDel').hidden=!t;$('dlgEq').showModal()}
+async function saveEq(){
+  const t=(EE||$('eTag').value).trim().toUpperCase();if(!t)return;
+  const hp=$('eHp').value.trim();const e={serie:$('eSer').value.trim(),frota:$('eFr').value.trim(),hp:hp===''?null:Number(hp)||hp};
+  const {error}=await DBX('frota').upsert({id:t,data:e,updated_by:S.uid,updated_at:new Date().toISOString()});if(error){toast('Sem permissão ou falha ao salvar.');return}$('dlgEq').close();toast(t+' salvo');await carregar();render()
+}
+
+/* ---------- PDF ---------- */
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)});
+async function imgData(id){
+  await signAll([id]);const r=await fetch(blob(id));const b=await r.blob();const url=URL.createObjectURL(b);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const m=1000,sc=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);return{d:cv.toDataURL('image/jpeg',.8),w:cv.width,h:cv.height}}finally{URL.revokeObjectURL(url)}
+}
+const RGB={'Pendente':[201,205,210],'Programado':[31,111,178],'Em execução':[232,137,28],'Com pendência':[211,57,42],'Concluído':[46,158,79],'N/A':[241,242,245]};
+async function exportPdf(id){
+  const msg=$('pdfMsg'),btn=$('pdfC');btn.disabled=true;msg.textContent='Gerando PDF…';
+  try{
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+    const c=S.camps[id],s=stats(c),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'});
+    const W=210,M=14;let y=16;
+    doc.setFillColor(36,39,43);doc.rect(0,0,W,30,'F');doc.setFillColor(242,179,0);doc.rect(0,30,W,2,'F');doc.setTextColor(255);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('RELATÓRIO DE CAMPANHA',M,10);
+    doc.setFontSize(15);doc.text(doc.splitTextToSize(c.nome,W-2*M).slice(0,2),M,18);
+    doc.setTextColor(20);y=40;doc.setFont('helvetica','normal');doc.setFontSize(10);
+    const me={name:nomeDe(S.uid)};
+    doc.text(`Status: ${c.status}    Início: ${fmtD(c.inicio)||'-'}    Emitido em: ${new Date().toLocaleString('pt-BR')}${me.name?'    Por: '+me.name:''}`,M,y);y+=6;
+    if(c.desc){const l=doc.splitTextToSize(c.desc,W-2*M);doc.setTextColor(90);doc.text(l,M,y);y+=l.length*4.6;doc.setTextColor(20)}
+    y+=4;doc.setFont('helvetica','bold');doc.setFontSize(30);doc.text(s.p+'%',M,y+8);doc.setFontSize(10);doc.setFont('helvetica','normal');doc.text(`${s.k} de ${s.n} equipamentos concluídos${s.cnt['N/A']?` (${s.cnt['N/A']} N/A)`:''}`,M+34,y+3);
+    let x=M+34;const bw=W-M-x;doc.setFillColor(235,236,240);doc.rect(x,y+6,bw,4,'F');ST.filter(k=>k!=='N/A'&&k!=='Pendente').forEach(k=>{if(!s.cnt[k])return;const w=bw*s.cnt[k]/(s.n||1);doc.setFillColor(...RGB[k]);doc.rect(x,y+6,w,4,'F');x+=w});
+    y+=16;doc.setFontSize(9);let lx=M;ST.forEach(k=>{doc.setFillColor(...RGB[k]);doc.rect(lx,y-2.6,3,3,'F');const t=`${k}: ${s.cnt[k]}`;doc.text(t,lx+4.5,y);lx+=doc.getTextWidth(t)+10});y+=6;
+    const campos=c.campos||[];const few=campos.length<=3;
+    const head=['TAG','Série','Status','Data','OS/OM','Responsável','Observação',...(few?campos.map(f=>f.n):campos.length?['Medições / campos']:[])];
+    const tags=Object.keys(c.tags).sort(tagSort);
+    const body=tags.map(t=>{const r=c.tags[t];return[t,S.equip[t]?.serie||'',r.s||'Pendente',fmtD(r.d),r.os||'',r.r||'',r.o||'',...(few?campos.map(f=>String(r.x?.[f.n]??'')):campos.length?[Object.entries(r.x||{}).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join('; ')]:[])]});
+    doc.autoTable({startY:y,head:[head],body,margin:{left:M,right:M},styles:{fontSize:8,cellPadding:1.6,overflow:'linebreak'},headStyles:{fillColor:[36,39,43],textColor:[243,243,243]},
+      didParseCell:d=>{if(d.section==='body'&&d.column.index===2){const k=d.cell.raw;d.cell.styles.fillColor=RGB[k]||[255,255,255];d.cell.styles.textColor=['Pendente','N/A'].includes(k)?20:255;d.cell.styles.fontStyle='bold'}}});
+    const comF=tags.filter(t=>(c.tags[t].fa||[]).length||(c.tags[t].fd||[]).length);
+    if(comF.length){doc.addPage();y=16;doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text('Registro fotográfico',M,y);y+=8;
+      const cw=(W-2*M-6)/2;let n=0;
+      for(const t of comF){const r=c.tags[t];msg.textContent=`Gerando PDF… fotos ${++n}/${comF.length}`;
+        const A=[],D=[];for(const p of r.fa||[])try{A.push(await imgData(p))}catch{}for(const p of r.fd||[])try{D.push(await imgData(p))}catch{}
+        const rows=Math.max(A.length,D.length);const hs=[];for(let i=0;i<rows;i++)hs.push(Math.max(...[A[i],D[i]].filter(Boolean).map(im=>Math.min(70,cw*im.h/im.w))));
+        if(y+14+(hs[0]||0)>285){doc.addPage();y=16}
+        doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(20);doc.text(`${t}  ·  ${r.s}${r.d?'  ·  '+fmtD(r.d):''}${r.os?'  ·  OS/OM '+r.os:''}`,M,y);y+=5;
+        doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(110);doc.text('ANTES',M,y);doc.text('DEPOIS',M+cw+6,y);doc.setTextColor(20);y+=2;
+        for(let i=0;i<rows;i++){if(y+hs[i]>285){doc.addPage();y=16}
+          [[A[i],M],[D[i],M+cw+6]].forEach(([im,xx])=>{if(!im)return;const w=Math.min(cw,70*im.w/im.h),h=w*im.h/im.w;doc.addImage(im.d,'JPEG',xx,y,w,h)});y+=hs[i]+3}
+        y+=6}}
+    const pages=doc.getNumberOfPages();for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(`${c.sigla||''} · página ${i} de ${pages}`,W-M,292,{align:'right'})}
+    const fn=`Relatorio_${(c.sigla||'campanha').replace(/[^\wÀ-ú-]+/g,'_')}_${today()}.pdf`;
+    doc.save(fn);msg.textContent='PDF pronto.';
+  }catch(e){msg.textContent=e?.code==='declined'?'Download cancelado.':'Não foi possível gerar o PDF ('+(e?.message||e?.code||'erro')+').'}
+  finally{btn.disabled=false}
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',async e=>{
+  if(e.target.closest('#menuBtn')){abrirMenu();return}
+  if(e.target.closest('#menuClose')||e.target.closest('#scrim')){fecharMenu();return}
+  const t=e.target.closest('[data-close],button,img[data-lb],tr[data-t],tr[data-e],tr[data-cad]');if(!t)return;
+  if(t.matches('[data-close]')){t.closest('dialog').close();return}
+  if(t.dataset.f){S.fil=t.dataset.f;render();return}
+  if(t.dataset.cf){S.cf=t.dataset.cf;render();return}
+  if(t.dataset.c&&t.dataset.t){openReg(t.dataset.c,t.dataset.t);return}
+  if(t.dataset.s&&E){E.s=t.dataset.s;segDraw();return}
+  if(t.dataset.rm){const[k,i]=t.dataset.rm.split(':');E[k].splice(+i,1);fotoDraw();return}
+  if(t.dataset.lb){$('lbImg').src=blob(t.dataset.lb);$('dlgLb').showModal();return}
+  if(t.dataset.fr!==undefined){const f=t.dataset.fr;$('cTags').querySelectorAll('input').forEach(i=>{if(!f)i.checked=false;else if(S.equip[i.value]?.frota===f)i.checked=true});return}
+  if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
+  if(t.tagName==='TR'&&t.dataset.e&&can('admin')){openEq(t.dataset.e);return}
+  if(t.tagName==='TR'&&t.dataset.cad){if(can('admin'))openCamp(t.dataset.cad);return}
+  if(t.id==='newC')openCamp();
+  if(t.id==='editC')openCamp(location.hash.slice(3));
+  if(t.id==='pdfC')exportPdf(location.hash.slice(3));
+  if(t.id==='newE')openEq();
+  if(t.id==='cDel'&&CE){if(await confirmar('Excluir campanha?',`“${S.camps[CE].nome}” e todos os registros dela serão apagados. Essa ação não pode ser desfeita.`)){const {error}=await DBX('campanhas').delete().eq('id',CE);if(error){toast('Sem permissão para excluir.');return}$('dlgCamp').close();await carregar();location.hash='cadastro';toast('Campanha excluída');render()}}
+  if(t.id==='eDel'&&EE){if(await confirmar('Remover equipamento?',`${EE} sai do cadastro da frota. Os registros nas campanhas continuam.`)){const {error}=await DBX('frota').delete().eq('id',EE);if(error){toast('Sem permissão.');return}$('dlgEq').close();await carregar();render()}}
+  if(t.id==='btnSair'){await sb.auth.signOut();location.reload()}
+  if(t.id==='btnSenha'){$('dlgSenha').showModal()}
+  if(t.id==='btnEntrar'||t.id==='btnEntrar2'){$('login').hidden=false;$('lgUser').focus()}
+  if(t.id==='btnRetry'){S.err='';render();sessao(null,true)}
+  if(t.id==='lgFechar'){$('login').hidden=true}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='frSel'){S.frota=t.value;render()}
+  if(t.dataset.add&&t.files?.length){addFotos(t.dataset.add,[...t.files]);t.value=''}
+  if(t.dataset.u)setPapel(t.dataset.u,t.value);
+});
+document.addEventListener('input',async e=>{
+  const t=e.target;
+  if(t.id==='q'){S.q=t.value;const p=t.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}
+});
+async function setPapel(id,p){const {error}=await DBX('papeis').upsert({user_id:id,papel:p,updated_by:S.uid,updated_at:new Date().toISOString()});if(error){toast('Só administradores mudam papéis.');return}S.usr[id]=p;toast('Papel atualizado')}
+document.addEventListener('submit',async e=>{
+  if(e.target.id==='fNovo'){e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
+    try{const {data:{session}}=await sb.auth.getSession();const res=await fetch(CONFIG.SUPABASE_URL+'/functions/v1/admin-users',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'create',usuario:$('nuUser').value.trim(),nome:$('nuNome').value.trim(),senha:$('nuSenha').value,perfil:'viewer'})});
+      const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||('Erro '+res.status));
+      await setPapel(j.user_id,$('nuPapel').value);toast('Usuário criado');await carregar();render()}catch(err){toast(err.message)}finally{b.disabled=false}}
+  if(e.target.id==='fSenha'){e.preventDefault();const p=$('nsPass').value;if(p.length<8){$('nsErr').textContent='Mínimo de 8 caracteres.';return}
+    const {error}=await sb.auth.updateUser({password:p});if(error){$('nsErr').textContent='Não foi possível alterar a senha.';return}$('dlgSenha').close();$('nsPass').value='';toast('Senha alterada')}
+});
+$('fReg').addEventListener('submit',e=>{e.preventDefault();saveReg()});
+$('fCamp').addEventListener('submit',e=>{e.preventDefault();saveCamp()});
+$('fEq').addEventListener('submit',e=>{e.preventDefault();saveEq()});
+addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))fecharMenu()});
+
+/* ---------- dados ---------- */
+async function carregar(){
+  const q=async(t,cols,c)=>{const all=[];for(let i=0;;i+=1000){const {data,error}=await (c?c.from(t):DBX(t)).select(cols).range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all};
+  const [cs,rs,fs,ps,pp]=await Promise.all([q('campanhas','id,data'),q('registros','id,campanha,tag,data'),q('frota','id,data'),q('papeis','user_id,papel'),S.uid?q('perfis','user_id,nome,usuario,perfil',sb).catch(()=>[]):[]]);
+  const camps={};cs.forEach(r=>camps[r.id]={...r.data,tags:{}});rs.forEach(r=>{if(camps[r.campanha])camps[r.campanha].tags[r.tag]=r.data});
+  S.camps=camps;S.equip=Object.fromEntries(fs.map(r=>[r.id,r.data]));S.usr=Object.fromEntries(ps.map(r=>[r.user_id,r.papel]));
+  for(const k in PERF)delete PERF[k];pp.forEach(p=>PERF[p.user_id]=p);
+  const me=PERF[S.uid];S.perfil=me?.perfil||null;
+  S.role=!S.uid?'admin':S.perfil==='dono'?'admin':S.perfil?(S.usr[S.uid]||'leitor'):null;
+  $('drFoot').textContent=S.uid?(nomeDe(S.uid)||'Você')+' · '+(PAP[S.role]||''):'Acesso aberto (sem login)';
+  $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
+    :`<span>Acesso aberto<br><small style="opacity:.8">sem login</small></span><button id="btnEntrar">Entrar</button>`;
+}
+const tempo=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))]);
+async function sessao(u,tentou){
+  $('login').hidden=true;S.uid=u?u.id:null;S.loaded=false;S.err='';
+  try{await tempo(carregar(),15000)}catch(e){
+    // sessão antiga (ex.: login do GGP salvo neste navegador, token vencido): descarta e entra sem login
+    if(u&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
+    S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
+  if(!S.role&&S.uid&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
+  if(!S.role){S.err='Acesso sem login está desligado. Use o botão Entrar com seu usuário do GGP.';render();return}
+  if(!S.uid&&!Object.keys(S.camps).length){S.err='Nenhuma campanha encontrada sem login. Use o botão Entrar com seu usuário do GGP, ou tente de novo.';render();return}
+  S.loaded=true;route();if(window._rt)return;window._rt=1;
+  let tm=null;const rl=()=>{clearTimeout(tm);tm=setTimeout(()=>carregar().then(rerender).catch(()=>{}),400)};
+  ['campanhas','registros','frota','papeis'].forEach(t=>sb.channel('mc-'+t).on('postgres_changes',{event:'*',schema:'campanhas',table:t},rl).subscribe());
+}
+async function start(){
+  if(!window.supabase){S.err='Não foi possível carregar a biblioteca do banco (cdn.jsdelivr.net). Verifique a conexão e recarregue.';render();return}
+  sb=window.supabase.createClient(CONFIG.SUPABASE_URL,CONFIG.SUPABASE_ANON_KEY,{auth:{storageKey:'mapa-campanhas-auth',persistSession:true,autoRefreshToken:true}});
+  let u=null;try{const {data}=await tempo(sb.auth.getSession(),4000);u=data?.session?.user||null}catch{}
+  return sessao(u);
+}
+addEventListener('error',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.message||'');render()}});
+addEventListener('unhandledrejection',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.reason?.message||e.reason||'');render()}});
+$('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgUser').value.trim(),p=$('lgPass').value;if(!u||!p){$('lgErr').textContent='Informe usuário e senha.';return}
+  const email=u.includes('@')?u:`${u.toLowerCase()}@${CONFIG.DOMINIO_LOGIN}`;$('lgBtn').disabled=true;$('lgErr').textContent='';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:p});$('lgBtn').disabled=false;
+  if(error){$('lgErr').textContent=/invalid login/i.test(error.message||'')?'Usuário ou senha incorretos.':'Não foi possível entrar: '+error.message;return}
+  $('lgPass').value='';$('login').hidden=true;sessao(data.user)});
+function rerender(){const open=document.querySelector('dialog[open]');const f=document.activeElement;if(open)return void(window._pend=true);if(f&&f.id==='q'){const p=f.selectionStart;render();const q=$('q');if(q){q.focus();q.setSelectionRange(p,p)}}else render()}
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(window._pend){window._pend=false;render()}}));
+route();
+start();
+}
+</script>
+</body>
+</html>
