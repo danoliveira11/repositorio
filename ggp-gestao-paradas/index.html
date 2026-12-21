@@ -260,7 +260,7 @@ body.ro .gt-rs{display:none}
 .count{font-size:14px;color:var(--muted)}
 .pq td{white-space:normal}
 .pq th.pq-loc{background:#3A3E44}
-.pq td.pq-crc,.pq td.pq-mro,.pq td.pq-tenda,.pq td.pq-dcom{background:color-mix(in srgb,var(--yellow) 7%,transparent);font-weight:600}
+.pq td.pq-crc,.pq td.pq-mro,.pq td.pq-tenda,.pq td.pq-dcom,.pq td.pq-reforma{background:color-mix(in srgb,var(--yellow) 7%,transparent);font-weight:600}
 .pq td.num{font-family:var(--cond);font-size:16px}
 #pqdlg{width:min(720px,94vw)}
 .fpq{background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;color:var(--ink);font-size:13px;gap:3px}
@@ -1067,7 +1067,7 @@ body[data-view="carteira"] #vCarteira{display:block}
     <label class="f">Part number<input id="pq_pn" autocomplete="off"></label>
     <label class="f">Tipo<input id="pq_tipo" list="pq_tipo_l" autocomplete="off"></label>
     <label class="f">Descr componente<input id="pq_desc" list="pq_desc_l" autocomplete="off"></label>
-    <label class="f">TAT dias<input id="pq_tat" type="number" step="any"></label><label class="f">NEC. PARQ<input id="pq_nec" type="number" step="any"></label><label class="f">Quant TOTAL DO PARQ<input id="pq_total" type="number" step="any"></label><label class="f">VALE<input id="pq_vale" type="number" step="any"></label><label class="f">SOTREQ<input id="pq_sotreq" type="number" step="any"></label><label class="f">SOTRQ COMODATO<input id="pq_com" type="number" step="any"></label><label class="f">SALDO CRC<input id="pq_crc" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL (MRO)<input id="pq_mro" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL (TENDA)<input id="pq_tenda" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL COMODATO<input id="pq_dcom" type="number" step="any"></label>
+    <label class="f">TAT dias<input id="pq_tat" type="number" step="any"></label><label class="f">NEC. PARQ<input id="pq_nec" type="number" step="any"></label><label class="f">Quant TOTAL DO PARQ<input id="pq_total" type="number" step="any"></label><label class="f">VALE<input id="pq_vale" type="number" step="any"></label><label class="f">SOTREQ<input id="pq_sotreq" type="number" step="any"></label><label class="f">SOTRQ COMODATO<input id="pq_com" type="number" step="any"></label><label class="f">SALDO CRC<input id="pq_crc" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL (MRO)<input id="pq_mro" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL (TENDA)<input id="pq_tenda" type="number" step="any"></label><label class="f">SALDO DISPONÍVEL COMODATO<input id="pq_dcom" type="number" step="any"></label><label class="f">ENVIO PARA REFORMA<input id="pq_reforma" type="number" step="any"></label>
     <label class="f full">OBSERVAÇÃO<textarea id="pq_obs1"></textarea></label>
     <div class="f full"><span>Vínculo com os componentes das trocas (usado na trava de agendamento)</span><div class="complist" id="pq_vinc"></div>
       <span class="count">Se nada for marcado, o vínculo é feito pelo nome em "Descr componente".</span></div>
@@ -2568,7 +2568,8 @@ $('vGantt').addEventListener('pointercancel',e=>gEnd(e,true));
 const PQ_COLS=[
   ['frota','Frota','t'],['pn','Part number','t'],['tipo','Tipo','t'],['desc','Descr componente','t'],['tat','TAT dias','n'],
   ['nec','NEC. PARQ','n'],['total','Quant TOTAL DO PARQ','n'],['vale','VALE','n'],['sotreq','SOTREQ','n'],['com','SOTRQ COMODATO','n'],
-  ['crc','SALDO CRC','n'],['mro','SALDO DISPONÍVEL (MRO)','n'],['tenda','SALDO DISPONÍVEL (TENDA)','n'],['dcom','SALDO DISPONÍVEL COMODATO','n'],['obs1','OBSERVAÇÃO','t']];
+  ['crc','SALDO CRC','n'],['mro','SALDO DISPONÍVEL (MRO)','n'],['tenda','SALDO DISPONÍVEL (TENDA)','n'],['dcom','SALDO DISPONÍVEL COMODATO','n'],
+  ['reforma','ENVIO PARA REFORMA','n'],['obs1','OBSERVAÇÃO','t']];
 const PQ_FROTA_LBL={'794':'794AC','793':'793F'};
 const pqMig = p => { if(p && 'obs2' in p){ const o=[p.obs1,p.obs2].map(x=>(x||'').trim()).filter(Boolean).join(' | '); p.obs1=o; delete p.obs2; } return p; };
 const parque = () => Array.isArray(state.parque) ? (state.parque.forEach(pqMig), state.parque) : (state.parque=[]);
@@ -2588,12 +2589,12 @@ function renderParque(){
   const soma=k=>list.reduce((t,p)=>t+(num(p[k])||0),0);
   let last=null;
   const rows=list.map(p=>{
-    const g = p.frota!==last ? `<tr class="grp"><td colspan="15">${esc(PQ_FROTA_LBL[p.frota]||p.frota||'Sem frota')}</td></tr>` : '';
+    const g = p.frota!==last ? `<tr class="grp"><td colspan="16">${esc(PQ_FROTA_LBL[p.frota]||p.frota||'Sem frota')}</td></tr>` : '';
     last=p.frota;
     return g+`<tr data-pq="${p.id}" class="${ro()?'nolink':''}">
       <td class="nowrap">${esc(p.frota)}</td><td class="nowrap">${esc(p.pn)||'–'}</td><td class="nowrap">${esc(p.tipo)||'–'}</td><td class="mid"><b>${esc(p.desc)}</b>${(()=>{ const ks=pqKeys(p).filter(k=>bases().some(([b])=>b===k));
         return ks.length?`<small class="pq-vin">↔ ${ks.map(baseNome).map(esc).join(', ')}</small>`:'<small class="pq-vin neg">sem vínculo com as trocas</small>'; })()}</td>
-      ${['tat','nec','total','vale','sotreq','com','crc','mro','tenda','dcom'].map(k=>`<td class="num pq-${k}">${pqNum(p[k])||'–'}</td>`).join('')}
+      ${['tat','nec','total','vale','sotreq','com','crc','mro','tenda','dcom','reforma'].map(k=>`<td class="num pq-${k}">${pqNum(p[k])||'–'}</td>`).join('')}
       <td class="mid">${esc(p.obs1)||'–'}</td></tr>`; }).join('');
   const tipos=uniq(all.map(p=>p.tipo).filter(Boolean));
   $('vParque').innerHTML=`
@@ -2620,11 +2621,12 @@ function renderParque(){
       <div class="kpi"><span>Saldo disponível (MRO)</span><b>${pqNum(soma('mro'))||0}</b></div>
       <div class="kpi"><span>Saldo disponível (Tenda)</span><b>${pqNum(soma('tenda'))||0}</b></div>
       <div class="kpi"><span>Saldo disponível comodato</span><b>${pqNum(soma('dcom'))||0}</b></div>
+      <div class="kpi"><span>Envio para reforma</span><b>${pqNum(soma('reforma'))||0}</b></div>
     </div></div>
     <div class="sec"><div class="twrap pq-wrap"><table class="pq"><thead><tr>
       <th>Frota</th><th>Part number</th><th>Tipo</th><th>Descr componente</th><th class="num">TAT dias</th><th class="num">NEC. PARQ</th><th class="num">Quant TOTAL<br>DO PARQ</th>
-      <th class="num">VALE</th><th class="num">SOTREQ</th><th class="num">SOTRQ<br>COMODATO</th><th class="num pq-loc">SALDO<br>CRC</th><th class="num pq-loc">SALDO DISPONÍVEL<br>(MRO)</th><th class="num pq-loc">SALDO DISPONÍVEL<br>(TENDA)</th><th class="num pq-loc">SALDO DISPONÍVEL<br>COMODATO</th><th>OBSERVAÇÃO</th></tr></thead>
-      <tbody>${rows||`<tr class="empty-row"><td colspan="15">${all.length?'Nenhum item com esses filtros.':ro()?'Nenhum item cadastrado.':'Nenhum item cadastrado. Use “Novo item” ou importe a planilha.'}</td></tr>`}</tbody></table></div>
+      <th class="num">VALE</th><th class="num">SOTREQ</th><th class="num">SOTRQ<br>COMODATO</th><th class="num pq-loc">SALDO<br>CRC</th><th class="num pq-loc">SALDO DISPONÍVEL<br>(MRO)</th><th class="num pq-loc">SALDO DISPONÍVEL<br>(TENDA)</th><th class="num pq-loc">SALDO DISPONÍVEL<br>COMODATO</th><th class="num pq-loc">ENVIO PARA<br>REFORMA</th><th>OBSERVAÇÃO</th></tr></thead>
+      <tbody>${rows||`<tr class="empty-row"><td colspan="16">${all.length?'Nenhum item com esses filtros.':ro()?'Nenhum item cadastrado.':'Nenhum item cadastrado. Use “Novo item” ou importe a planilha.'}</td></tr>`}</tbody></table></div>
       <p class="count" style="margin:8px 0 0">SALDO CRC, SALDO DISPONÍVEL (MRO), SALDO DISPONÍVEL (TENDA) e SALDO DISPONÍVEL COMODATO indicam o local onde o componente está.${ro()?'':' Clique numa linha para editar.'}</p></div>`;
   $('vParque').querySelectorAll('[data-pqf]').forEach(s=>s.onchange=()=>{ pqf[s.dataset.pqf]=s.value; renderParque(); kpiCores(); });
   $('pqQ').oninput=e=>{ pqf.q=e.target.value; const pos=e.target.selectionStart; renderParque(); kpiCores(); const i=$('pqQ'); i.focus(); i.setSelectionRange(pos,pos); };
@@ -2669,7 +2671,7 @@ function parseParque(buf){
   const obs=H.map((h,i)=>h.startsWith('OBSERVACAO')?i:-1).filter(i=>i>=0);
   const C={frota:at('FROTA'),pn:at('PART NUMBER'),desc:at('DESCR COMPONENTE'),tat:at('TAT'),nec:at('NEC. PARQ','NEC PARQ'),
     total:at('QUANT TOTAL','TOTAL DO PARQ'),vale:at('VALE'),sotreq:H.findIndex(h=>h==='SOTREQ'),com:at('SOTRQ COMODATO','SOTREQ COMODATO'),crc:at('SALDO CRC'),mro:at('SALDO DISPONIVEL (MRO)'),
-    tenda:at('SALDO DISPONIVEL (TENDA)'),dcom:at('SALDO DISPONIVEL COMODATO'),obs1:obs[0]??-1};
+    tenda:at('SALDO DISPONIVEL (TENDA)'),dcom:at('SALDO DISPONIVEL COMODATO'),reforma:at('ENVIO PARA REFORMA','ENVIO REFORMA'),obs1:obs[0]??-1};
   // coluna de tipo: a que tem PERIFÉRICO / COMPONENTE nas linhas
   let tipoCol=-1; for(let i=0;i<H.length&&tipoCol<0;i++){ if(Object.values(C).includes(i)) continue;
     if(rows.slice(hi+1,hi+20).some(r=>/PERIF|COMPON/.test(normH(r[i])))) tipoCol=i; }
@@ -2680,7 +2682,7 @@ function parseParque(buf){
     const desc=txt(r,C.desc); if(!desc) return;
     const tipoRaw=normH(txt(r,tipoCol));
     out.push({id:uid(),ordem:ordem++,frota:txt(r,C.frota),pn:txt(r,C.pn),tipo:tipoRaw.startsWith('PERIF')?'PERIFÉRICO':tipoRaw.startsWith('COMPON')?'COMPONENTE':txt(r,tipoCol),desc,
-      tat:nv(r,C.tat),nec:nv(r,C.nec),total:nv(r,C.total),vale:nv(r,C.vale),sotreq:nv(r,C.sotreq),crc:nv(r,C.crc),mro:nv(r,C.mro),tenda:nv(r,C.tenda),com:nv(r,C.com),dcom:nv(r,C.dcom),obs1:obs.map(i=>txt(r,i)).filter(Boolean).join(' | ')});
+      tat:nv(r,C.tat),nec:nv(r,C.nec),total:nv(r,C.total),vale:nv(r,C.vale),sotreq:nv(r,C.sotreq),crc:nv(r,C.crc),mro:nv(r,C.mro),tenda:nv(r,C.tenda),com:nv(r,C.com),dcom:nv(r,C.dcom),reforma:nv(r,C.reforma),obs1:obs.map(i=>txt(r,i)).filter(Boolean).join(' | ')});
   });
   return out;
 }
@@ -2700,7 +2702,7 @@ async function exportParque(){
   const aoa=[PQ_COLS.map(([,l])=>l)];
   [...parque()].sort((a,b)=>(b.frota||'').localeCompare(a.frota||'')||(a.ordem??0)-(b.ordem??0))
     .forEach(p=>aoa.push(PQ_COLS.map(([k])=>p[k]??'')));
-  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[7,13,13,32,9,10,12,8,9,12,10,14,14,14,40].map(w=>({wch:w}));
+  const ws=XLSX.utils.aoa_to_sheet(aoa); ws['!cols']=[7,13,13,32,9,10,12,8,9,12,10,14,14,14,16,40].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Parque reserva');
   await download('Parque reserva GGP.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]));
 }

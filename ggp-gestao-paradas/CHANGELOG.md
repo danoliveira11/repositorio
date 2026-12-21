@@ -2,6 +2,14 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-21 — Nova coluna "Envio para Reforma" no Parque reserva
+
+Pedido: adicionar uma coluna de "Envio para Reforma" no Parque reserva — quantidade de itens em envio pra reforma, igual às outras colunas de saldo por local (SALDO CRC, SALDO DISPONÍVEL MRO/TENDA/COMODATO).
+
+- Nova coluna numérica "ENVIO PARA REFORMA" na tabela do Parque reserva, no formulário de novo item/edição, na exportação e importação por planilha (Excel), e como mais um KPI somado no topo da tela.
+- Arquivos: `index.html` (`PQ_COLS`, `renderParque`, `openPq`/`$('pqSave').onclick` — já genéricos via `PQ_COLS`, não precisaram de mudança —, `exportParque`, `parseParque`, `#pqdlg`). Sem mudança de schema (campo novo dentro do `data jsonb` já existente) nem de Edge Function.
+- Validado com Playwright: criei um item pelo formulário real com o campo preenchido, confirmei a célula na tabela e o KPI somado, reabri o item e confirmei o valor salvo, exportei e conferi a coluna na planilha gerada, e importei uma planilha real com a coluna preenchida confirmando que o valor foi lido certo.
+
 ## 2026-12-17 — Campo vazio no Parque reserva mostra "–" em vez de ficar em branco
 
 Pedido: deixar mais visual/intuitivo — no Parque reserva, todo campo sem valor deve mostrar um traço, não ficar vazio. Só quando realmente não tiver nada — um valor 0 de verdade continua mostrando "0".
