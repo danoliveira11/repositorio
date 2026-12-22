@@ -205,7 +205,7 @@ html:not([data-v]) .escolha{display:grid;place-items:center;min-height:100vh;min
 [data-v=cel] .drawer{left:max(0px,calc(50vw - 260px))}
 [data-v=cel] .dr-nav a,[data-v=cel] .dr-nav button{min-height:52px;font-size:21px}
 [data-v=cel] .dr-x{width:44px;height:44px}
-[data-v=cel] .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:var(--band);padding-bottom:env(safe-area-inset-bottom)}
+[data-v=cel] .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:30;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--band);padding-bottom:env(safe-area-inset-bottom)}
 [data-v=cel] .bnav a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;color:#C3C7CC;text-decoration:none;font:600 16px/1.1 var(--hf);border-top:4px solid transparent}
 [data-v=cel] .bnav a.on{color:#fff;border-top-color:var(--y);background:rgba(242,179,0,.12)}
 [data-v=cel] main.wrap{padding:18px 14px 28px}
@@ -331,17 +331,17 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
   <div class="esc-b">
     <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
     <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
-  </div><small class="v">versão 22/12 d</small>
+  </div><small class="v">versão 22/12 e</small>
 </div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 d</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 e</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 22/12 d</div>
+  <div class="stamp">versão 22/12 e</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -471,7 +471,7 @@ function render(){
   const v=$('view');
   if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
   const h=location.hash.slice(1)||'painel';
-  if(h==='usuarios'&&!can('dono')){location.replace('#painel');return}
+  if(h==='usuarios'&&!can('dono')||h==='cadastro'&&!can('edit')){location.replace('#painel');return}
   if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
   ({painel:vPainel,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
 }
@@ -537,8 +537,8 @@ function vCamp(id){
 function cadTabs(){return''}
 function vCad(){
   const l=campList();
-  $('view').innerHTML=`${cadTabs('cadastro')}<div class="row"><h1 style="margin-right:auto">Campanhas cadastradas</h1>${can('admin')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
-  <p class="lead">${l.length} campanhas. ${can('admin')?toque()+' numa linha para editar nome, status, TAGs da frota e campos extras.':'Só administradores alteram o cadastro.'}</p>
+  $('view').innerHTML=`${cadTabs('cadastro')}<div class="row"><h1 style="margin-right:auto">Campanhas cadastradas</h1>${can('edit')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
+  <p class="lead">${l.length} campanhas. ${toque()} numa linha para editar nome, status, TAGs da frota e campos extras.</p>
   <table class="list stack"><thead><tr><th>Campanha</th><th>Sigla</th><th>Status</th><th>Início</th><th>TAGs</th><th>Campos extras</th><th>%</th></tr></thead><tbody>${l.map(([id,c])=>{const s=stats(c);return`<tr data-cad="${esc(id)}"><td data-l="Campanha"><b>${esc(c.nome)}</b></td><td data-l="Sigla">${esc(c.sigla||'')}</td><td data-l="Status"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span></td><td data-l="Início">${fmtD(c.inicio)}</td><td data-l="TAGs">${Object.keys(c.tags||{}).length}</td><td data-l="Campos extras">${(c.campos||[]).length||''}</td><td data-l="%">${s.p}%</td></tr>`}).join('')}</tbody></table>`;
 }
 function vFrota(){
@@ -551,7 +551,7 @@ async function vUsers(){
   const dono=can('dono'),adm=dono;
   const l=Object.entries(PERF).sort((a,b)=>(a[1].nome||a[1].usuario||'').localeCompare(b[1].nome||b[1].usuario||''));
   $('view').innerHTML=`${cadTabs('usuarios')}<h1>Usuários</h1>
-  <p class="lead">Você está como <b>${meuPapel()}</b>. Estes usuários valem só para o Mapa de Campanhas; o GGP tem os dele. Administradores cadastram campanhas e frota; técnicos registram status, OS/OM e fotos; leitores só consultam e exportam relatórios. Só o Dono vê esta página e define os papéis.</p>
+  <p class="lead">Você está como <b>${meuPapel()}</b>. Estes usuários valem só para o Mapa de Campanhas; o GGP tem os dele. Técnicos cadastram campanhas e registram status, OS/OM e fotos; administradores também excluem campanhas e cuidam da frota; leitores só consultam e exportam relatórios. Só o Dono vê esta página e define os papéis.</p>
   ${dono?`<form id="fNovo" class="g2" style="margin:18px 0;align-items:end;border:1px solid var(--line);border-radius:12px;padding:14px">
     <label>Novo usuário (login)<input id="nuUser" autocapitalize="none" placeholder="joao.silva" required></label>
     <label>Nome<input id="nuNome" required></label>
@@ -625,7 +625,7 @@ function openCamp(id){
   $('cTags').innerHTML=all.map(t=>`<label><input type="checkbox" value="${esc(t)}" ${sel.has(t)?'checked':''}>${esc(t)}</label>`).join('');
   const frs=[...new Set(Object.values(S.equip).map(e=>e.frota).filter(Boolean))];
   $('cFrotaBtns').innerHTML=frs.map(f=>`<button type="button" class="chip" data-fr="${esc(f)}">${esc(f)}</button>`).join('')+'<button type="button" class="chip" data-fr="">Nenhum</button>';
-  $('cDel').hidden=!id;$('dlgCamp').showModal();
+  $('cDel').hidden=!id||!can('admin');$('dlgCamp').showModal();
 }
 async function saveCamp(){
   const nome=$('cNome').value.trim(),sigla=$('cSigla').value.trim();if(!nome||!sigla)return;
@@ -719,7 +719,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.fr!==undefined){const f=t.dataset.fr;$('cTags').querySelectorAll('input').forEach(i=>{if(!f)i.checked=false;else if(S.equip[i.value]?.frota===f)i.checked=true});return}
   if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
   if(t.tagName==='TR'&&t.dataset.e&&can('admin')){openEq(t.dataset.e);return}
-  if(t.tagName==='TR'&&t.dataset.cad){if(can('admin'))openCamp(t.dataset.cad);return}
+  if(t.tagName==='TR'&&t.dataset.cad){if(can('edit'))openCamp(t.dataset.cad);return}
   if(t.dataset.edu){openUsr(t.dataset.edu);return}
   if(t.dataset.delu){const p=PERF[t.dataset.delu];if(p&&await confirmar('Remover usuário?',`${p.nome||p.usuario} perde o acesso ao Mapa de Campanhas. Os registros que fez continuam.`)){t.disabled=true;try{await apiUsuarios({action:'delete',user_id:t.dataset.delu});toast('Usuário removido');await carregar();render()}catch(err){t.disabled=false;toast(err.message)}}return}
   if(t.id==='newC')openCamp();
@@ -768,7 +768,7 @@ async function carregar(){
   for(const k in PERF)delete PERF[k];[...pp,...ps].forEach(p=>PERF[p.user_id]=p); // papeis: o Dono vê todos, os demais só a própria linha
   S.perfil=PERF[S.uid]?.papel==='dono'?'dono':null;
   S.role=PAP[papel]?papel:null; // quem decide é o banco (campanhas.meu_papel)
-  $('navUsr').hidden=!can('dono');
+  $('navUsr').hidden=!can('dono');document.querySelectorAll('[data-r=cadastro]').forEach(a=>a.hidden=!can('edit'));
   $('drFoot').textContent=S.uid?(nomeDe(S.uid)||'Você')+' · '+meuPapel():'Sem login · '+(PAP[S.role]||'sem acesso');
   $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${meuPapel()}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
     :`<span>Sem login<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnEntrar">Entrar</button>`;

@@ -34,12 +34,13 @@ Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.j
 | Papel | Pode |
 |---|---|
 | dono | tudo, e é o único que vê a página Usuários; a linha dele não pode ser alterada pelo app |
-| admin | campanhas, frota, registros, fotos, excluir |
-| tecnico | registros (status, data, OS/OM, campos, observação) e fotos |
-| leitor | só visualiza e exporta PDF |
+| admin | tudo do técnico, mais frota e excluir campanha |
+| tecnico | criar e editar campanhas (inclusive marcar/desmarcar TAGs), registros (status, data, OS/OM, campos, observação) e fotos |
+| leitor | só visualiza e exporta PDF; a página Cadastro não aparece para ele |
 
 - Quem decide é o banco, nas políticas RLS: `campanhas.meu_papel()` (devolve `admin` para o Dono) e `campanhas.sou_dono()`. O app lê o papel por `rpc('meu_papel')` em `carregar()` (se falhar, assume leitor) e usa `can('dono'|'admin'|'edit')` só para mostrar ou esconder ações. `rpc('nomes')` dá os nomes para o histórico; só o Dono lê a tabela `papeis` inteira.
-- `#usuarios` sem ser Dono volta para o mapa; o link `#navUsr` fica escondido.
+- `#usuarios` sem ser Dono e `#cadastro` para leitor voltam para o mapa, e os links ficam escondidos (`carregar()`).
+- Regras do técnico em campanhas: `supabase/tecnico_campanhas.sql`.
 
 ## Duas versões: Celular e PC/Notebook (desde 22/12)
 Um só `index.html`, mesmos dados e mesmas funções; muda o layout conforme `<html data-v="cel|pc">`, **escolhido pela pessoa** e nunca pela largura da tela.
