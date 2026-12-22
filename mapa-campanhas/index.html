@@ -331,17 +331,17 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
   <div class="esc-b">
     <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
     <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
-  </div><small class="v">versão 22/12 b</small>
+  </div><small class="v">versão 22/12 c</small>
 </div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 b</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 c</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 22/12 b</div>
+  <div class="stamp">versão 22/12 c</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -425,10 +425,10 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
 const ST=['Pendente','Programado','Em execução','Com pendência','Concluído','N/A'];
 const SV={'Pendente':'--s-pend','Programado':'--s-prog','Em execução':'--s-exec','Com pendência':'--s-pen','Concluído':'--s-ok','N/A':'--s-na'};
 const PAP={admin:'Administrador',tecnico:'Técnico',leitor:'Leitor'};
-const S={camps:{},equip:{},usr:{},perfil:null,loaded:false,err:'',uid:null,role:'leitor',fil:'Em andamento',frota:'Todas',cf:'Todos',q:'',modo:'camp',mc:null};
+const S={camps:{},equip:{},perfil:null,loaded:false,err:'',uid:null,role:'leitor',fil:'Em andamento',frota:'Todas',cf:'Todos',q:'',modo:'camp',mc:null};
 const CONFIG={SUPABASE_URL:'https://ldvzqlnkkfbokydudlij.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkdnpxbG5ra2Zib2t5ZHVkbGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MDc0OTksImV4cCI6MjEwODA4MzQ5OX0.wAzkutJVaDvumZgmrNrhoq18lfa51Tk_oIUTNyWeB9k',
-  DOMINIO_LOGIN:'ggp.local',BUCKET:'campanhas-fotos'};
+  DOMINIOS_LOGIN:['campanhas.local','ggp.local'],BUCKET:'campanhas-fotos'};
 let sb=null;const DBX=t=>sb.schema('campanhas').from(t);const PERF={};const URLS=new Map();
 const $=i=>document.getElementById(i);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -446,6 +446,7 @@ const blob=p=>URLS.get(p)?.u||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 async function signAll(paths){const now=Date.now();const need=[...new Set(paths)].filter(p=>p&&!(URLS.get(p)?.x>now));
   if(need.length&&sb){const {data}=await sb.storage.from(CONFIG.BUCKET).createSignedUrls(need,3600);(data||[]).forEach(d=>{if(d.signedUrl)URLS.set(d.path,{u:d.signedUrl,x:now+3300e3})})}
   document.querySelectorAll('img[data-p]').forEach(i=>{const u=URLS.get(i.dataset.p)?.u;if(u&&i.src!==u)i.src=u})}
+const meuPapel=()=>S.perfil==='dono'?'Dono':PAP[S.role]||'sem acesso';
 const nomeDe=id=>{const p=PERF[id];return p?(p.nome||p.usuario):''};
 
 /* ---------- versão (cel | pc) ---------- */
@@ -543,17 +544,18 @@ function vFrota(){
 async function vUsers(){
   const dono=can('dono'),adm=dono;
   const l=Object.entries(PERF).sort((a,b)=>(a[1].nome||a[1].usuario||'').localeCompare(b[1].nome||b[1].usuario||''));
-  const papelDe=(id,p)=>p.perfil==='dono'?'admin':(S.usr[id]||'leitor');
   $('view').innerHTML=`${cadTabs('usuarios')}<h1>Usuários</h1>
-  <p class="lead">Você está como <b>${PAP[S.role]}</b>. O login é o mesmo do GGP. Administradores cadastram campanhas e frota; técnicos registram status, OS/OM e fotos; leitores só consultam e exportam relatórios. Só o Dono do GGP vê esta página e define os papéis.</p>
+  <p class="lead">Você está como <b>${meuPapel()}</b>. Estes usuários valem só para o Mapa de Campanhas; o GGP tem os dele. Administradores cadastram campanhas e frota; técnicos registram status, OS/OM e fotos; leitores só consultam e exportam relatórios. Só o Dono vê esta página e define os papéis.</p>
   ${dono?`<form id="fNovo" class="g2" style="margin:18px 0;align-items:end;border:1px solid var(--line);border-radius:12px;padding:14px">
     <label>Novo usuário (login)<input id="nuUser" autocapitalize="none" placeholder="joao.silva" required></label>
     <label>Nome<input id="nuNome" required></label>
     <label>Senha inicial<input id="nuSenha" type="password" minlength="8" required></label>
     <label>Papel aqui<select id="nuPapel"><option value="tecnico">Técnico</option><option value="leitor">Leitor</option><option value="admin">Administrador</option></select></label>
-    <button class="btn pri">Criar usuário</button><span class="muted" style="font-size:13px">Entra no GGP como Visualizador.</span></form>`:''}
-  <table class="list stack"><thead><tr><th>Pessoa</th><th>Login</th><th>Papel no app</th></tr></thead><tbody>${l.map(([id,p])=>{const pap=papelDe(id,p);return`<tr><td><b>${esc(p.nome||p.usuario)}</b>${id===S.uid?' (você)':''}</td><td>${esc(p.usuario||'')}</td><td>${adm&&p.perfil!=='dono'?`<select data-u="${esc(id)}" class="search" style="width:auto">${Object.entries(PAP).map(([k,v])=>`<option value="${k}" ${pap===k?'selected':''}>${v}</option>`).join('')}</select>`:PAP[pap]+(p.perfil==='dono'?' (Dono do GGP)':'')}</td></tr>`}).join('')}</tbody></table>`;
+    <button class="btn pri">Criar usuário</button><span class="muted" style="font-size:13px">Não cria acesso no GGP.</span></form>`:''}
+  <table class="list stack"><thead><tr><th>Pessoa</th><th>Login</th><th>Papel no app</th><th>Acesso</th></tr></thead><tbody>${l.map(([id,p])=>{const fixo=!adm||p.papel==='dono';return`<tr><td><b>${esc(p.nome||p.usuario)}</b>${id===S.uid?' (você)':''}</td><td>${esc(p.usuario||'')}</td><td>${fixo?(p.papel==='dono'?'Dono':PAP[p.papel]):`<select data-u="${esc(id)}" class="search" style="width:auto" aria-label="Papel de ${esc(p.nome||p.usuario)}">${Object.entries(PAP).map(([k,v])=>`<option value="${k}" ${p.papel===k?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${fixo?'':`<button class="btn dan" data-delu="${esc(id)}">Remover</button>`}</td></tr>`}).join('')}</tbody></table>`;
 }
+async function apiUsuarios(corpo){const {data:{session}}=await sb.auth.getSession();const res=await fetch(CONFIG.SUPABASE_URL+'/functions/v1/campanhas-usuarios',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.access_token},body:JSON.stringify(corpo)});
+  const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||('Erro '+res.status));return j}
 /* ---------- registro (tag) ---------- */
 let E=null;
 function openReg(cid,tag){
@@ -706,6 +708,7 @@ document.addEventListener('click',async e=>{
   if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
   if(t.tagName==='TR'&&t.dataset.e&&can('admin')){openEq(t.dataset.e);return}
   if(t.tagName==='TR'&&t.dataset.cad){if(can('admin'))openCamp(t.dataset.cad);return}
+  if(t.dataset.delu){const p=PERF[t.dataset.delu];if(p&&await confirmar('Remover usuário?',`${p.nome||p.usuario} perde o acesso ao Mapa de Campanhas. Os registros que fez continuam.`)){t.disabled=true;try{await apiUsuarios({action:'delete',user_id:t.dataset.delu});toast('Usuário removido');await carregar();render()}catch(err){t.disabled=false;toast(err.message)}}return}
   if(t.id==='newC')openCamp();
   if(t.id==='editC')openCamp(location.hash.slice(3));
   if(t.id==='pdfC')exportPdf(location.hash.slice(3));
@@ -729,12 +732,10 @@ document.addEventListener('input',async e=>{
   const t=e.target;
   if(t.id==='q'){S.q=t.value;const p=t.selectionStart;render();const q=$('q');q.focus();q.setSelectionRange(p,p)}
 });
-async function setPapel(id,p){const {error}=await DBX('papeis').upsert({user_id:id,papel:p,updated_by:S.uid,updated_at:new Date().toISOString()});if(error){toast('Só o Dono muda papéis.');return}S.usr[id]=p;toast('Papel atualizado')}
+async function setPapel(id,p){const {error}=await DBX('papeis').update({papel:p,updated_by:S.uid,updated_at:new Date().toISOString()}).eq('user_id',id);if(error){toast('Só o Dono muda papéis.');render();return}if(PERF[id])PERF[id].papel=p;toast('Papel atualizado')}
 document.addEventListener('submit',async e=>{
   if(e.target.id==='fNovo'){e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;
-    try{const {data:{session}}=await sb.auth.getSession();const res=await fetch(CONFIG.SUPABASE_URL+'/functions/v1/admin-users',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({action:'create',usuario:$('nuUser').value.trim(),nome:$('nuNome').value.trim(),senha:$('nuSenha').value,perfil:'viewer'})});
-      const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||('Erro '+res.status));
-      await setPapel(j.user_id,$('nuPapel').value);toast('Usuário criado');await carregar();render()}catch(err){toast(err.message)}finally{b.disabled=false}}
+    try{await apiUsuarios({action:'create',usuario:$('nuUser').value.trim(),nome:$('nuNome').value.trim(),senha:$('nuSenha').value,papel:$('nuPapel').value});toast('Usuário criado');await carregar();render()}catch(err){toast(err.message)}finally{b.disabled=false}}
   if(e.target.id==='fSenha'){e.preventDefault();const p=$('nsPass').value;if(p.length<8){$('nsErr').textContent='Mínimo de 8 caracteres.';return}
     const {error}=await sb.auth.updateUser({password:p});if(error){$('nsErr').textContent='Não foi possível alterar a senha.';return}$('dlgSenha').close();$('nsPass').value='';toast('Senha alterada')}
 });
@@ -747,15 +748,15 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classLi
 /* ---------- dados ---------- */
 async function carregar(){
   const q=async(t,cols,c)=>{const all=[];for(let i=0;;i+=1000){const {data,error}=await (c?c.from(t):DBX(t)).select(cols).range(i,i+999);if(error)throw error;all.push(...data);if(data.length<1000)break}return all};
-  const [papel,cs,rs,fs,ps,pp]=await Promise.all([sb.schema('campanhas').rpc('meu_papel').then(({data,error})=>error?'leitor':data),q('campanhas','id,data'),q('registros','id,campanha,tag,data'),q('frota','id,data'),q('papeis','user_id,papel'),S.uid?q('perfis','user_id,nome,usuario,perfil',sb).catch(()=>[]):[]]);
+  const [papel,cs,rs,fs,ps,pp]=await Promise.all([sb.schema('campanhas').rpc('meu_papel').then(({data,error})=>error?'leitor':data),q('campanhas','id,data'),q('registros','id,campanha,tag,data'),q('frota','id,data'),q('papeis','user_id,papel,usuario,nome'),S.uid?sb.schema('campanhas').rpc('nomes').then(({data})=>data||[]):[]]);
   const camps={};cs.forEach(r=>camps[r.id]={...r.data,tags:{}});rs.forEach(r=>{if(camps[r.campanha])camps[r.campanha].tags[r.tag]=r.data});
-  S.camps=camps;S.equip=Object.fromEntries(fs.map(r=>[r.id,r.data]));S.usr=Object.fromEntries(ps.map(r=>[r.user_id,r.papel]));
-  for(const k in PERF)delete PERF[k];pp.forEach(p=>PERF[p.user_id]=p);
-  const me=PERF[S.uid];S.perfil=me?.perfil||null;
+  S.camps=camps;S.equip=Object.fromEntries(fs.map(r=>[r.id,r.data]));
+  for(const k in PERF)delete PERF[k];[...pp,...ps].forEach(p=>PERF[p.user_id]=p); // papeis: o Dono vê todos, os demais só a própria linha
+  S.perfil=PERF[S.uid]?.papel==='dono'?'dono':null;
   S.role=PAP[papel]?papel:null; // quem decide é o banco (campanhas.meu_papel)
   $('navUsr').hidden=!can('dono');
-  $('drFoot').textContent=S.uid?(nomeDe(S.uid)||'Você')+' · '+(PAP[S.role]||''):'Sem login · '+(PAP[S.role]||'sem acesso');
-  $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
+  $('drFoot').textContent=S.uid?(nomeDe(S.uid)||'Você')+' · '+meuPapel():'Sem login · '+(PAP[S.role]||'sem acesso');
+  $('me').innerHTML=S.uid?`<span>${esc(nomeDe(S.uid)||'Você')}<br><small style="opacity:.8">${meuPapel()}</small></span><button id="btnSenha">Senha</button><button id="btnSair">Sair</button>`
     :`<span>Sem login<br><small style="opacity:.8">${PAP[S.role]||'sem acesso'}</small></span><button id="btnEntrar">Entrar</button>`;
 }
 const tempo=(pr,ms)=>Promise.race([pr,new Promise((_,no)=>setTimeout(()=>no(new Error('tempo esgotado')),ms))]);
@@ -765,11 +766,11 @@ async function sessao(u,tentou){
     // sessão antiga (ex.: login do GGP salvo neste navegador, token vencido): descarta e entra sem login
     if(u&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
     S.err='Não foi possível carregar os dados: '+(e?.message||'');render();return}
-  if(!S.role&&S.uid&&!tentou){try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
+  if(!S.role&&S.uid&&!tentou){$('lgErr').textContent='Esse usuário não tem acesso ao Mapa de Campanhas. Peça ao Dono do app.';try{await tempo(sb.auth.signOut({scope:'local'}),3000)}catch{}return sessao(null,true)}
   // login obrigatório (acesso_aberto='false'): abre a tela de login; sem opção de continuar sem login
   $('lgFechar').hidden=!S.role;
-  if(!S.role){S.err='Entre com seu usuário do GGP para ver as campanhas.';render();$('login').hidden=false;return}
-  if(!S.uid&&!Object.keys(S.camps).length){S.err='Nenhuma campanha encontrada sem login. Use o botão Entrar com seu usuário do GGP, ou tente de novo.';render();return}
+  if(!S.role){S.err='Entre com seu usuário para ver as campanhas.';render();$('login').hidden=false;return}
+  if(!S.uid&&!Object.keys(S.camps).length){S.err='Nenhuma campanha encontrada sem login. Use o botão Entrar com seu usuário, ou tente de novo.';render();return}
   S.loaded=true;route();if(window._rt)return;window._rt=1;
   let tm=null;const rl=()=>{clearTimeout(tm);tm=setTimeout(()=>carregar().then(rerender).catch(()=>{}),400)};
   ['campanhas','registros','frota','papeis'].forEach(t=>sb.channel('mc-'+t).on('postgres_changes',{event:'*',schema:'campanhas',table:t},rl).subscribe());
@@ -783,8 +784,9 @@ async function start(){
 addEventListener('error',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.message||'');render()}});
 addEventListener('unhandledrejection',e=>{if(!S.loaded){S.err='Erro ao abrir o app: '+(e.reason?.message||e.reason||'');render()}});
 $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lgUser').value.trim(),p=$('lgPass').value;if(!u||!p){$('lgErr').textContent='Informe usuário e senha.';return}
-  const email=u.includes('@')?u:`${u.toLowerCase()}@${CONFIG.DOMINIO_LOGIN}`;$('lgBtn').disabled=true;$('lgErr').textContent='';
-  const {data,error}=await sb.auth.signInWithPassword({email,password:p});$('lgBtn').disabled=false;
+  // login próprio (@campanhas.local); contas antigas do GGP só entram se tiverem papel aqui
+  const emails=u.includes('@')?[u]:CONFIG.DOMINIOS_LOGIN.map(d=>`${u.toLowerCase()}@${d}`);$('lgBtn').disabled=true;$('lgErr').textContent='';
+  let data,error;for(const email of emails){({data,error}=await sb.auth.signInWithPassword({email,password:p}));if(!error||!/invalid login/i.test(error.message||''))break}$('lgBtn').disabled=false;
   if(error){$('lgErr').textContent=/invalid login/i.test(error.message||'')?'Usuário ou senha incorretos.':'Não foi possível entrar: '+error.message;return}
   $('lgPass').value='';$('login').hidden=true;sessao(data.user)});
 function rerender(){const open=document.querySelector('dialog[open]');const f=document.activeElement;if(open)return void(window._pend=true);if(f&&f.id==='q'){const p=f.selectionStart;render();const q=$('q');if(q){q.focus();q.setSelectionRange(p,p)}}else render()}

@@ -2,6 +2,13 @@
 
 Histórico de alterações relevantes no app. Entradas novas sempre no topo. Ver `CLAUDE.md` para o contexto de arquitetura/regras por trás de cada mudança.
 
+## 2026-12-22 — Usuários do Mapa de Campanhas deixam de aparecer no GGP
+
+Pedido do Daniel: os acessos do GGP e do Mapa de Campanhas são distintos. Sem mudança no site; só no banco (script em `mapa-campanhas/supabase/usuarios_separados.sql`):
+
+- O gatilho `novo_usuario()` (em `auth.users`) não cria mais `perfis` para contas `@campanhas.local`.
+- As leituras de `parque`, `crc`, `recursos` e do bucket `anexos` que valiam para qualquer login agora exigem perfil no GGP. Nada muda para quem usa o GGP.
+
 ## 2026-12-21 — Nova coluna "Envio para Reforma" no Parque reserva
 
 Pedido: adicionar uma coluna de "Envio para Reforma" no Parque reserva — quantidade de itens em envio pra reforma, igual às outras colunas de saldo por local (SALDO CRC, SALDO DISPONÍVEL MRO/TENDA/COMODATO).

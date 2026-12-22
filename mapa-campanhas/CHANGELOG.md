@@ -29,3 +29,5 @@
 - O papel agora vem do banco (`campanhas.meu_papel()`), então o que a tela mostra é sempre o que o banco permite. O topo mostra o papel de quem está usando, com ou sem login.
 - Banco: novo `supabase/permissoes.sql` (só o Dono grava papéis; novo modo opcional "sem login só visualiza").
 - **Login obrigatório para todos**, decisão do Daniel: depois de escolher Celular ou PC, quem não está logado vai para a tela de login. Sem login o banco não entrega nenhum dado. Encerra o acesso aberto de 17/12.
+- **Usuários separados do GGP (versão 22/12 c)**, pedido do Daniel: criar um acesso no Mapa de Campanhas fazia a pessoa aparecer no GGP. Causa: a página Usuários usava a função de cadastro do GGP e, além disso, um gatilho do banco criava perfil no GGP para toda conta nova. Agora o Mapa tem cadastro, logins (`@campanhas.local`) e função próprios (`campanhas-usuarios`), e quem tem só login do GGP não entra mais no Mapa. A página Usuários ganhou o botão *Remover*. O Dono continua com a mesma conta nos dois apps.
+- Banco: `supabase/usuarios_separados.sql`.

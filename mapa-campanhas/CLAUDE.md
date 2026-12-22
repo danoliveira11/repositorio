@@ -9,7 +9,7 @@ App web (versões Celular e PC/Notebook, escolhidas na abertura) para gerir as c
 - **Frontend**: um único `index.html` (HTML + CSS + JS vanilla, sem build). Bibliotecas: `@supabase/supabase-js@2.117.2` (jsdelivr), jsPDF 2.5.1 e jspdf-autotable 3.8.2 (cdnjs, carregados só ao exportar PDF).
 - **Hospedagem**: GitHub Pages deste repositório, pasta `mapa-campanhas/`, branch `main`. URL: `https://danoliveira11.github.io/repositorio/mapa-campanhas/`.
 - **Backend**: Supabase **GGP-S11D** (ref `ldvzqlnkkfbokydudlij`), mas numa área separada: schema **`campanhas`** (nada do schema `public` do GGP é alterado). O schema precisa estar em *Project Settings → API → Exposed schemas*.
-- **Login**: o mesmo Auth do GGP (`usuario@ggp.local`). O app lê `public.perfis` só para nome e para saber quem é `dono`.
+- **Login**: próprio do app, separado do GGP (ver "Usuários e papéis").
 - SQL versionado em `supabase/schema.sql` (estrutura, RLS, bucket, realtime) e `supabase/seed.sql` (dados iniciais vindos das planilhas "Melhorias em Andamento e Mapa de Campanha.xlsx" e "Campanha_Inspecao_Motor Tração.xlsx").
 
 ## Modelo de dados (schema `campanhas`)
@@ -18,23 +18,28 @@ App web (versões Celular e PC/Notebook, escolhidas na abertura) para gerir as c
 | `campanhas` | `id`, `data` = `{nome, sigla, desc, inicio, status (Planejada/Em andamento/Concluída/Cancelada), ordem, campos:[{n,t:'texto'|'numero'}]}` |
 | `registros` | uma linha por campanha × TAG (`id = campanha|TAG`), `data` = `{s, d, os, r, o, x:{campo:valor}, fa:[paths], fd:[paths], h:[{t,u,s}], t, u}` |
 | `frota` | `id` = TAG, `data` = `{serie, frota, hp}` |
-| `papeis` | `user_id`, `papel` = admin/tecnico/leitor |
+| `papeis` | `user_id`, `usuario`, `nome`, `papel` = dono/admin/tecnico/leitor |
 
 Status do registro: Pendente, Programado, Em execução, Com pendência, Concluído, N/A. **% = Concluído / (total − N/A).**
 Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.jpg`, comprimidas no navegador (máx. 1600 px). Exibidas por signed URL (1 h).
 
-## Papéis (desde 22/12 b)
-| Quem | Pode |
+## Usuários e papéis (cadastro próprio, separado do GGP desde 22/12 c)
+**Regra do Daniel: acesso do Mapa de Campanhas e acesso do GGP são coisas distintas; criar, mudar ou remover num app não pode aparecer no outro.**
+- Os dois apps usam o mesmo projeto Supabase (mesmo `auth.users`), mas o login do Mapa é `usuario@campanhas.local` e o do GGP `usuario@ggp.local`. O cadastro do Mapa é a tabela `campanhas.papeis` (`user_id, usuario, nome, papel`); o do GGP é `public.perfis`. Nenhum lê o do outro.
+- O trigger `public.novo_usuario()` (do GGP, em `auth.users`) criava perfil no GGP para toda conta nova; agora ignora `@campanhas.local`. As leituras do GGP exigem perfil no GGP.
+- Exceção: a conta do Dono (Daniel) é a mesma nos dois apps, com a mesma senha. Por isso o login tenta `@campanhas.local` e depois `@ggp.local`; conta do GGP sem linha em `campanhas.papeis` não entra.
+- Criar e remover login: página Usuários → Edge Function `campanhas-usuarios` (`supabase/functions/campanhas-usuarios/index.ts`, ações `create` e `delete`, só para o Dono). Não use a `admin-users`, que é do GGP.
+- SQL: `supabase/usuarios_separados.sql`.
+
+| Papel | Pode |
 |---|---|
-| Dono (perfil `dono` no GGP) | tudo, e é o único que vê a página Usuários, cria login e define papéis |
+| dono | tudo, e é o único que vê a página Usuários; a linha dele não pode ser alterada pelo app |
 | admin | campanhas, frota, registros, fotos, excluir |
 | tecnico | registros (status, data, OS/OM, campos, observação) e fotos |
-| leitor | só visualiza e exporta PDF (papel padrão de quem tem login no GGP e nenhum papel aqui) |
-| sem login | depende de `campanhas.config.acesso_aberto` (ver "Acesso sem login") |
+| leitor | só visualiza e exporta PDF |
 
-- Quem decide é o banco: `campanhas.meu_papel()` e `campanhas.sou_dono()` nas políticas RLS. O app lê o papel por `rpc('meu_papel')` em `carregar()` (se falhar, assume leitor) e usa `can('dono'|'admin'|'edit')` só para mostrar ou esconder ações.
+- Quem decide é o banco, nas políticas RLS: `campanhas.meu_papel()` (devolve `admin` para o Dono) e `campanhas.sou_dono()`. O app lê o papel por `rpc('meu_papel')` em `carregar()` (se falhar, assume leitor) e usa `can('dono'|'admin'|'edit')` só para mostrar ou esconder ações. `rpc('nomes')` dá os nomes para o histórico; só o Dono lê a tabela `papeis` inteira.
 - `#usuarios` sem ser Dono volta para o mapa; o link `#navUsr` fica escondido.
-- Criar login novo: página Usuários (Edge Function `admin-users` do GGP, cria como `viewer` no GGP) e depois o papel aqui.
 
 ## Duas versões: Celular e PC/Notebook (desde 22/12)
 Um só `index.html`, mesmos dados e mesmas funções; muda o layout conforme `<html data-v="cel|pc">`, **escolhido pela pessoa** e nunca pela largura da tela.
@@ -48,13 +53,13 @@ Um só `index.html`, mesmos dados e mesmas funções; muda o layout conforme `<h
 ## Mapa do código (`index.html`, ~790 linhas)
 Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- nome ---------- */`. Ache com `grep -n "^/\* ----------\|^function \|^async function " index.html` e leia só o trecho necessário.
 - **Topo do script**: `ST` (status), `SV`/`RGB` (cores), `PAP` (papéis), `S` (estado global: `camps`, `equip`, `usr`, `role`, filtros), `CONFIG` (URL/anon key do Supabase, `DOMINIO_LOGIN`, `BUCKET`), `DBX(t)` = `sb.schema('campanhas').from(t)`, helpers `esc`, `fmtD`, `today`, `can('admin'|'edit')`, `stats(c)` (contagem e %), `signAll(paths)` (signed URLs das fotos; `<img data-p>` é preenchida depois).
-- **views / páginas** (desde 18/12 e o app tem 3 páginas no menu): **Mapa de status** `#painel` → `vPainel` (KPIs + mapa TAG × campanha com linha fixa "Progresso" no cabeçalho: % e barrinha por campanha, `tr.pcrow`, sticky em top:150px = altura do `th.c`; + barras); **Gestão de campanhas** `#gestao` (alias antigo `#campanhas`) → `vCamps` (cards com %, nº de TAGs com foto) e `#c-<id>` → `vCamp` (tabela por TAG com status, OS/OM e coluna Evidências; toque na linha abre o registro; "Sem foto" em vermelho quando Concluído sem evidência; sem botão de editar cadastro); **Cadastro** `#cadastro` → `vCad` (tabela das campanhas; linha `tr[data-cad]` abre `openCamp`; "+ Nova campanha"), com sub-abas `cadTabs()` para `#frota` → `vFrota` e `#usuarios` → `vUsers` (só Dono; papéis e criar login via Edge Function `admin-users` do GGP). `NAV` mapeia hash → aba ativa; `route()`, `render()`. `stats(c)` devolve também `ev` (TAGs com alguma foto).
+- **views / páginas** (desde 18/12 e o app tem 3 páginas no menu): **Mapa de status** `#painel` → `vPainel` (KPIs + mapa TAG × campanha com linha fixa "Progresso" no cabeçalho: % e barrinha por campanha, `tr.pcrow`, sticky em top:150px = altura do `th.c`; + barras); **Gestão de campanhas** `#gestao` (alias antigo `#campanhas`) → `vCamps` (cards com %, nº de TAGs com foto) e `#c-<id>` → `vCamp` (tabela por TAG com status, OS/OM e coluna Evidências; toque na linha abre o registro; "Sem foto" em vermelho quando Concluído sem evidência; sem botão de editar cadastro); **Cadastro** `#cadastro` → `vCad` (tabela das campanhas; linha `tr[data-cad]` abre `openCamp`; "+ Nova campanha"), com sub-abas `cadTabs()` para `#frota` → `vFrota` e `#usuarios` → `vUsers` (só Dono; ver "Usuários e papéis"). `NAV` mapeia hash → aba ativa; `route()`, `render()`. `stats(c)` devolve também `ev` (TAGs com alguma foto).
 - **registro (tag)**: `openReg(cid,tag)` abre `#dlgReg`; `segDraw` (botões de status), `fotoDraw`/`addFotos`/`shrink` (fotos → bucket), `saveReg` (upsert em `registros`, acrescenta `h[]`, apaga do bucket fotos removidas).
 - **campanha (cadastro)**: `openCamp`/`saveCamp` (upsert em `campanhas`, insere/apaga linhas de `registros` conforme TAGs marcadas). Campos extras: textarea, uma linha por campo, sufixo `:n` = número.
 - **frota**: `openEq`/`saveEq`.
 - **PDF**: `exportPdf(id)` carrega jsPDF sob demanda; capa, barra de %, tabela colorida por status, páginas de fotos antes/depois (`imgData` reduz para 1000 px).
 - **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).
-- **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, lê `S.role` do banco), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
+- **dados**: `carregar()` (lê as 4 tabelas + `rpc('nomes')`, monta `S.camps[id].tags`, lê `S.role` do banco), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
 
 ## Identidade visual (Sotreq, desde 18/12 d) e menu no padrão GGP (desde 18/12 g)
 Layout copiado do GGP (ggp-gestao-paradas): topo `header.top` grafite com selo amarelo "MC", título, subtítulo amarelo e linha da frota, faixa amarela de 6px; abaixo uma barra branca fixa `.tabs#tbar` com botão ☰ `#menuBtn`, nome da página `#curPage` (de `TIT`) e à direita `#me` (login/sair). Menu lateral `aside.drawer#drawer` (deslizante no celular, fixo no PC; grafite, itens com ícone SVG, item ativo com borda amarela) com `nav#nav`: Mapa de status, Gestão de campanhas, Cadastro de campanhas e, em "Configurações", Frota e Usuários; rodapé `#drFoot` mostra quem está logado. `abrirMenu()/fecharMenu()`; fecha no ✕, no fundo escuro `#scrim`, com Esc e ao trocar de página (`route()`). KPIs no estilo GGP (número em seta colorida `--k`, bolinha no canto). Para incluir página nova: link em `#nav` (e em `#bnav`, se for principal), entrada em `NAV` e `TIT`, e a view em `render()`.
