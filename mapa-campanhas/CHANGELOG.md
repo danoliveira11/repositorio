@@ -27,4 +27,5 @@
 - O filtro de frota mostra "Todas as frotas" em vez de "Todas". Sem mudança no banco de dados.
 - **Permissões por papel (versão 22/12 b)**, pedido do Daniel: *Técnico* preenche os registros (status, data, OS/OM, observação, campos extras e fotos); *Leitor* só visualiza e exporta PDF; a página *Usuários* aparece e funciona **só para o Dono** do GGP (antes qualquer administrador via). *Administrador* continua cuidando do cadastro de campanhas e da frota.
 - O papel agora vem do banco (`campanhas.meu_papel()`), então o que a tela mostra é sempre o que o banco permite. O topo mostra o papel de quem está usando, com ou sem login.
-- Banco: novo `supabase/permissoes.sql` (só o Dono grava papéis; acesso sem login passa a ter o modo "só leitura"). **O arquivo precisa ser rodado no Supabase para valer**; até lá, quem abre sem login continua como administrador.
+- Banco: novo `supabase/permissoes.sql` (só o Dono grava papéis; novo modo opcional "sem login só visualiza").
+- **Login obrigatório para todos**, decisão do Daniel: depois de escolher Celular ou PC, quem não está logado vai para a tela de login. Sem login o banco não entrega nenhum dado. Encerra o acesso aberto de 17/12.

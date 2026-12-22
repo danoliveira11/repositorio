@@ -29,5 +29,5 @@ create policy ler on campanhas.papeis for select to public using (campanhas.sou_
 drop policy if exists gravar on campanhas.papeis;
 create policy gravar on campanhas.papeis for all to public using (campanhas.sou_dono()) with check (campanhas.sou_dono());
 
-update campanhas.config set valor = 'leitura' where chave = 'acesso_aberto';
+update campanhas.config set valor = 'false' where chave = 'acesso_aberto';
 commit;
