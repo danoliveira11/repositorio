@@ -58,7 +58,6 @@ button{cursor:pointer}
 .dr-nav svg{flex:none;opacity:.85}
 .dr-sec{margin:14px 12px 4px;font:700 11px Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8E949B}
 .dr-foot{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1);font-size:13px;color:#A9AEB5}
-@media(max-width:600px){.top{padding:14px 16px 12px}.tabs{padding:8px 12px}.cur-page{font-size:18px}.me span{display:none}}
 main.wrap{padding-top:24px;padding-bottom:60px}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:var(--r);padding:9px 14px;min-height:44px;font-weight:500}
 .btn.pri{background:var(--y);border-color:var(--y);color:var(--yink);font-weight:600}
@@ -109,7 +108,6 @@ tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
 .bar .tr i{display:block;height:100%}
 .bar b{text-align:right;font-variant-numeric:tabular-nums}
 .bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 46px}.bar .tr{grid-column:1/-1;grid-row:2}}
 section{margin-top:30px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
 .lead{color:var(--mut);max-width:70ch;margin:8px 0 0}
 /* campanhas */
@@ -136,7 +134,6 @@ table.list tbody tr:hover td{background:var(--soft)}
 .head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
 .big{font:700 68px/1 var(--hf);text-align:right}
 .big small{display:block;font:500 13px Barlow,sans-serif;color:var(--mut)}
-@media(max-width:600px){.head{grid-template-columns:1fr}.big{text-align:left}}
 .notice{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--y);padding:12px 14px;border-radius:6px;margin:14px 0;font-size:15px}
 .notice.err{border-color:var(--s-pen)}
 .search{border:1px solid var(--line);border-radius:8px;padding:9px 12px;min-height:44px;background:var(--bg);width:220px}
@@ -162,7 +159,6 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 .thumbs button{position:absolute;top:2px;right:2px;width:26px;height:26px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:14px;line-height:1}
 .addf{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1px solid var(--line);border-radius:6px;font-size:13px;color:var(--mut);cursor:pointer;text-align:center;padding:4px}
 .addf input{display:none}
-@media(max-width:520px){.fotos{grid-template-columns:1fr}}
 .tagsel{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:8px}
 .tagsel label{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px}
 .tagsel input{min-height:auto;width:18px;height:18px}
@@ -175,19 +171,177 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 .err{color:var(--s-pen);font-size:14px;min-height:1em}
 .hist{font-size:13px;color:var(--mut);display:grid;gap:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-@media(max-width:600px){table.list{font-size:13px}.stack thead{display:none}table.list.stack tr{display:grid;padding-inline:10px;padding-block:10px;border-bottom:1px solid var(--line)}table.list.stack td{padding-inline-end:10px;display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.search{width:100%}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+/* ---------- escolha da versão ---------- */
+.escolha{display:none}
+html:not([data-v]) body>*:not(#escolha){display:none!important}
+html:not([data-v]) .escolha{display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px 18px;background:var(--band);color:var(--bandink)}
+.esc-in{width:min(760px,100%);text-align:center}
+.esc-in h1{font-size:clamp(32px,8vw,52px);font-weight:700}
+.esc-in h1 b{display:inline-block;background:var(--y);color:var(--yink);padding:0 10px;border-radius:4px}
+.esc-in p{margin:10px 0 0;color:#D7DADF;font-size:17px}
+.esc-in h2{margin:34px 0 16px;padding-top:28px;border-top:6px solid var(--y);text-transform:none;letter-spacing:0;font-size:25px}
+.esc-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.esc-b button{display:grid;justify-items:center;gap:6px;padding:26px 18px;border:2px solid transparent;border-radius:12px;background:var(--y);color:var(--yink)}
+.esc-b button:hover{filter:brightness(1.07)}
+.esc-b :focus-visible{outline-color:#fff}
+.esc-b b{font:700 30px/1.1 var(--hf)}
+.esc-b small{font-size:15px}
+.esc-in small.v{display:block;margin-top:24px;color:#A9AEB5;font-size:13px}
+.dr-nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-left:4px solid transparent;border-radius:6px;background:none;color:#D7DADF;font:600 19px var(--hf);text-align:left}
+.dr-nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.bnav{display:none}
+/* ---------- versão CELULAR (html[data-v=cel]) ---------- */
+[data-v=cel] body{max-width:520px;margin:0 auto;font-size:17px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+[data-v=cel] .top{padding:12px 16px 10px;border-bottom-width:4px}
+[data-v=cel] .top h1{font-size:25px}
+[data-v=cel] .top h1 span,[data-v=cel] .top .stamp{display:none}
+[data-v=cel] .top h1 .h1-sub{font-size:14px}
+[data-v=cel] .tabs{padding:6px 12px;flex-wrap:nowrap}
+[data-v=cel] .me{flex:none}
+[data-v=cel] .hamb{width:48px;height:44px}
+[data-v=cel] .cur-page{font-size:21px;line-height:1.1}
+[data-v=cel] .me span{display:none}
+[data-v=cel] .me button{min-height:44px}
+[data-v=cel] .drawer{left:max(0px,calc(50vw - 260px))}
+[data-v=cel] .dr-nav a,[data-v=cel] .dr-nav button{min-height:52px;font-size:21px}
+[data-v=cel] .dr-x{width:44px;height:44px}
+[data-v=cel] .bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,520px);z-index:30;display:grid;grid-template-columns:repeat(3,1fr);background:var(--band);padding-bottom:env(safe-area-inset-bottom)}
+[data-v=cel] .bnav a{display:grid;justify-items:center;align-content:center;gap:2px;min-height:62px;color:#C3C7CC;text-decoration:none;font:600 16px/1.1 var(--hf);border-top:4px solid transparent}
+[data-v=cel] .bnav a.on{color:#fff;border-top-color:var(--y);background:rgba(242,179,0,.12)}
+[data-v=cel] main.wrap{padding:18px 14px 28px}
+[data-v=cel] h1{font-size:28px}
+[data-v=cel] .lead{font-size:16px}
+[data-v=cel] .btn{min-height:50px;font-size:17px}
+[data-v=cel] .kpis{grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+[data-v=cel] .kpi span{font-size:12px;letter-spacing:.03em}
+[data-v=cel] .chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:2px 14px 6px;scrollbar-width:none;max-width:none}
+[data-v=cel] main .row>.chips{flex:1 0 calc(100% + 28px)}
+[data-v=cel] dialog .chips{flex-wrap:wrap;margin:0;padding:0}
+[data-v=cel] .chip{flex:none;min-height:46px;font-size:16px;padding:8px 15px}
+[data-v=cel] .search,[data-v=cel] #frSel{width:100%!important;min-height:50px}
+[data-v=cel] main .sp{display:none}
+[data-v=cel] .card .row .sp{display:block}
+[data-v=cel] .legend{font-size:14px;gap:8px 14px}
+[data-v=cel] .modo{display:grid;grid-template-columns:1fr 1fr;margin:14px 0 12px;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--bg)}
+.modo button{border:0;background:none;min-height:48px;font-weight:600}
+.modo button.on{background:var(--band);color:#fff;box-shadow:inset 0 -4px 0 var(--y)}
+.campsel{margin-bottom:12px}
+.campsel select{width:100%}
+.camphd{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.camphd b{font:700 34px/1 var(--hf)}.camphd div{flex:1}.camphd a{white-space:nowrap;padding:10px 0;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tiles button{min-height:56px;border:1px solid transparent;border-radius:8px;padding:4px 2px;font:700 19px/1 var(--hf);color:light-dark(#fff,#14161A)}
+.tiles button.pend,.tiles button.cell-na{color:var(--ink);border-color:var(--line)}
+.tiles button.exec{color:#1D1F22}
+[data-v=cel] .mapa{max-height:calc(100vh - 150px);max-height:calc(100dvh - 150px)}
+[data-v=cel] .mapa table{font-size:15px}
+[data-v=cel] .mapa thead th.c{width:44px;min-width:44px}
+[data-v=cel] .mapa thead th.c a{padding:8px 11px}
+[data-v=cel] .mapa td button{width:44px;height:44px}
+[data-v=cel] section{padding:16px 14px}
+[data-v=cel] .bars{gap:4px}
+[data-v=cel] .bar{grid-template-columns:minmax(0,1fr) 50px;gap:4px 10px;font-size:16px;padding:9px 0}
+[data-v=cel] .bar .tr{grid-column:1/-1;grid-row:2}
+[data-v=cel] .bar span{white-space:normal}
+[data-v=cel] .cards{grid-template-columns:1fr}
+[data-v=cel] .card h3{font-size:22px}
+[data-v=cel] .head{grid-template-columns:1fr;gap:12px}
+[data-v=cel] .big{text-align:left;font-size:54px}
+[data-v=cel] .big small{font-size:15px}
+[data-v=cel] #pdfC{width:100%}
+[data-v=cel] .fotos{grid-template-columns:1fr}
+[data-v=cel] .thumbs{grid-template-columns:repeat(3,1fr)}
+[data-v=cel] .thumbs button{width:36px;height:36px;font-size:18px}
+[data-v=cel] .addf{font-size:16px}
+[data-v=cel] label,[data-v=cel] .hist{font-size:16px}
+[data-v=cel] label input,[data-v=cel] label select,[data-v=cel] label textarea{min-height:50px;font-size:17px}
+[data-v=cel] .tagsel{max-height:none}
+[data-v=cel] .tagsel label{min-height:44px;font-size:17px}
+[data-v=cel] .tagsel input{width:24px;height:24px;min-height:0}
+[data-v=cel] .seg{display:grid;grid-template-columns:1fr 1fr}
+[data-v=cel] .seg button{min-height:52px;font-size:16px}
+[data-v=cel] :is(#dlgReg,#dlgCamp,#dlgEq){width:100%;max-width:520px;height:100vh;height:100dvh;max-height:none;margin:0 auto;border-radius:0}
+[data-v=cel] :is(#dlgReg,#dlgCamp,#dlgEq)[open] form{min-height:100%;display:grid;grid-template-rows:auto 1fr auto}
+[data-v=cel] dialog .db{align-content:start}
+[data-v=cel] .dh{padding:10px 14px}
+[data-v=cel] .df{padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+[data-v=cel] .df .btn{flex:1 1 40%;margin:0!important}
+[data-v=cel] .df .dan:not(#okYes){order:3;flex-basis:100%}
+[data-v=cel] #regMsg:empty{display:none}
+[data-v=cel] #regMsg{flex:1 0 100%}
+[data-v=cel] .toast{bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:90vw;font-size:16px}
+[data-v=cel] table.list.stack,[data-v=cel] table.list.stack tbody{display:block;border:0;background:none;font-size:16px;overflow:visible}
+[data-v=cel] .stack thead{display:none}
+[data-v=cel] table.list.stack tr{display:block;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
+[data-v=cel] table.list.stack td{display:grid;grid-template-columns:8em minmax(0,1fr);border:0;padding:4px 0;background:none!important;overflow-wrap:anywhere}
+[data-v=cel] .stack td>*{grid-column:2;justify-self:start}
+[data-v=cel] .stack td::before{content:attr(data-l);color:var(--mut);grid-column:1;grid-row:1}
+[data-v=cel] table.list.stack td:first-child{display:block;font-size:20px;padding-top:0}
+[data-v=cel] .stack td:first-child::before{display:none}
+[data-v=cel] .stack td:empty{display:none!important}
+[data-v=cel] .ph img{width:64px;height:64px}
+/* ---------- versão PC / NOTEBOOK (html[data-v=pc]) ---------- */
+[data-v=pc] body{display:grid;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto auto 1fr;min-height:100vh}
+[data-v=pc].semmenu body{grid-template-columns:0 minmax(0,1fr)}
+[data-v=pc] .top{grid-column:1/-1;padding:12px 28px 10px;align-items:center}
+[data-v=pc] .top h1{font-size:32px}
+[data-v=pc] .top h1 span{display:inline;margin-left:14px;font-size:.66em}
+[data-v=pc] .top h1 .h1-sub{font-size:14px}
+[data-v=pc] .tabs{grid-column:2;grid-row:2;padding:8px 28px}
+[data-v=pc] .drawer{grid-column:1;grid-row:2/4;position:static;width:auto;transform:none;visibility:visible;box-shadow:none;transition:none;z-index:auto}
+[data-v=pc].semmenu .drawer{display:none}
+[data-v=pc] .dr-head{display:none}
+[data-v=pc] .dr-nav{position:sticky;top:0;flex:none;overflow:visible}
+[data-v=pc] .dr-foot{margin-top:auto;position:sticky;bottom:0;background:var(--band)}
+[data-v=pc] main.wrap{grid-column:2;grid-row:3;width:100%;max-width:1900px;margin:0;padding:22px 28px 48px}
+[data-v=pc] h1{font-size:32px}
+[data-v=pc] .lead{max-width:110ch;margin-top:4px}
+[data-v=pc] .kpis{grid-template-columns:repeat(4,1fr);margin:16px 0 18px}
+[data-v=pc] .mapa{max-height:calc(100vh - 76px)}
+[data-v=pc] .mapa table{width:100%}
+[data-v=pc] .mapa thead th.c{width:auto}
+[data-v=pc] .mapa th.t{width:92px}
+[data-v=pc] .mapa thead th.c a{margin:0 auto}
+[data-v=pc] .mapa td button{width:100%}
+[data-v=pc] .mapa td button:hover{box-shadow:inset 0 0 0 3px var(--ink)}
+[data-v=pc] .mapa tbody tr:hover th.t{background:var(--y);color:var(--yink)}
+[data-v=pc] .bars{grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:10px 36px}
+[data-v=pc] .cards{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
+[data-v=pc] table.list{overflow:clip}
+[data-v=pc] table.list th{position:sticky;top:55px;z-index:2}
+[data-v=pc] table.list td{padding-inline:12px}[data-v=pc] table.list th{padding-inline:12px}
+[data-v=pc] #dlgReg{width:min(1040px,94vw)}
+[data-v=pc] #dlgCamp{width:min(900px,94vw)}
+[data-v=pc] #dlgReg .db{grid-template-columns:1.1fr .9fr;grid-template-rows:repeat(5,auto) 1fr;gap:14px 22px}
+[data-v=pc] #dlgReg .db>*{grid-column:1}
+[data-v=pc] #dlgReg .db>:first-child{grid-column:1/-1}
+[data-v=pc] #dlgReg .fotos{grid-column:2;grid-row:2/7;align-content:start}
+</style><script>
+/* versão escolhida (cel | pc): vale enquanto a aba estiver aberta; link aberto de novo volta à tela de escolha */
+function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else delete h.dataset.v;
+  document.querySelector('meta[name=viewport]').content=v==='pc'?'width=1280':'width=device-width,initial-scale=1,viewport-fit=cover';
+  try{v?sessionStorage.setItem('mapa-campanhas-versao',v):sessionStorage.removeItem('mapa-campanhas-versao')}catch{}}
+{let v=null;try{v=sessionStorage.getItem('mapa-campanhas-versao')}catch{}aplicarVer(v==='cel'||v==='pc'?v:null)}
+</script><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div class="escolha" id="escolha"><div class="esc-in">
+  <h1><b>MC</b> Mapa de Campanhas</h1><p>Caminhões 794AC e 793F | S11D</p>
+  <h2>Onde você vai usar o app?</h2>
+  <div class="esc-b">
+    <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
+    <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
+  </div><small class="v">versão 22/12</small>
+</div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 18/12 g</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12</small><p class="muted" style="margin:0">Entre com o mesmo usuário e senha do GGP. Por enquanto o login é opcional.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 18/12 g</div>
+  <div class="stamp">versão 22/12</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -203,9 +357,15 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
     <div class="dr-sec">Configurações</div>
     <a href="#frota" data-r="frota"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13l5 5v5H3zM7 17a2 2 0 1 0 0 .01M17 17a2 2 0 1 0 0 .01"/></svg>Frota</a>
     <a href="#usuarios" data-r="usuarios"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 19c0-2.8-1.8-4-4-4s-4 1.2-4 4M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/></svg>Usuários</a>
+    <button type="button" id="trocaVer"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Trocar versão</button>
   </nav>
   <div class="dr-foot" id="drFoot"></div>
 </aside>
+<nav class="bnav" id="bnav" aria-label="Páginas principais">
+  <a href="#painel" data-r="painel"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Mapa</a>
+  <a href="#gestao" data-r="gestao"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Gestão</a>
+  <a href="#cadastro" data-r="cadastro"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h6"/></svg>Cadastro</a>
+</nav>
 <main class="wrap" id="view"><p class="muted">Carregando campanhas…</p></main>
 
 <dialog id="dlgReg"><form method="dialog" id="fReg">
@@ -265,7 +425,7 @@ label input,label select,label textarea{border:1px solid var(--line);border-radi
 const ST=['Pendente','Programado','Em execução','Com pendência','Concluído','N/A'];
 const SV={'Pendente':'--s-pend','Programado':'--s-prog','Em execução':'--s-exec','Com pendência':'--s-pen','Concluído':'--s-ok','N/A':'--s-na'};
 const PAP={admin:'Administrador',tecnico:'Técnico',leitor:'Leitor'};
-const S={camps:{},equip:{},usr:{},perfil:null,loaded:false,err:'',uid:null,role:'leitor',fil:'Em andamento',frota:'Todas',cf:'Todos',q:''};
+const S={camps:{},equip:{},usr:{},perfil:null,loaded:false,err:'',uid:null,role:'leitor',fil:'Em andamento',frota:'Todas',cf:'Todos',q:'',modo:'camp',mc:null};
 const CONFIG={SUPABASE_URL:'https://ldvzqlnkkfbokydudlij.supabase.co',
   SUPABASE_ANON_KEY:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkdnpxbG5ra2Zib2t5ZHVkbGlqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1MDc0OTksImV4cCI6MjEwODA4MzQ5OX0.wAzkutJVaDvumZgmrNrhoq18lfa51Tk_oIUTNyWeB9k',
   DOMINIO_LOGIN:'ggp.local',BUCKET:'campanhas-fotos'};
@@ -288,18 +448,32 @@ async function signAll(paths){const now=Date.now();const need=[...new Set(paths)
   document.querySelectorAll('img[data-p]').forEach(i=>{const u=URLS.get(i.dataset.p)?.u;if(u&&i.src!==u)i.src=u})}
 const nomeDe=id=>{const p=PERF[id];return p?(p.nome||p.usuario):''};
 
+/* ---------- versão (cel | pc) ---------- */
+const ver=()=>document.documentElement.dataset.v||'';
+const toque=()=>ver()==='pc'?'Clique':'Toque';
+function menuPc(abre){document.documentElement.classList.toggle('semmenu',!abre);$('drawer').setAttribute('aria-hidden',String(!abre));$('menuBtn').setAttribute('aria-expanded',String(abre))}
+function escolherVer(v){fecharMenu();aplicarVer(v);if(v==='pc')menuPc(true);else document.documentElement.classList.remove('semmenu');scrollTo(0,0);render()}
+
 /* ---------- views ---------- */
 const NAV={painel:'painel',gestao:'gestao',campanhas:'gestao',cadastro:'cadastro',frota:'frota',usuarios:'usuarios'};
 const TIT={painel:'Mapa de status',gestao:'Gestão de campanhas',cadastro:'Cadastro de campanhas',frota:'Frota',usuarios:'Usuários'};
 function abrirMenu(){$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');($('nav').querySelector('a.on')||$('nav').querySelector('a')).focus()}
-function fecharMenu(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
-function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===r);a.toggleAttribute('aria-current',a.dataset.r===r)});$('curPage').textContent=TIT[r]||'';fecharMenu();scrollTo(0,0);render()}
+function fecharMenu(){if(ver()==='pc')return;$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
+function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a,#bnav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===r);a.toggleAttribute('aria-current',a.dataset.r===r)});$('curPage').textContent=TIT[r]||'';fecharMenu();scrollTo(0,0);render()}
 function render(){
   const v=$('view');
   if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
   const h=location.hash.slice(1)||'painel';
   if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
   ({painel:vPainel,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
+}
+function mapaCel(camps){
+  const [id,c]=camps.find(([i])=>i===S.mc)||camps[0];const s=stats(c);
+  const tags=Object.keys(c.tags||{}).filter(t=>S.frota==='Todas'||(S.equip[t]?.frota||'—')===S.frota).sort(tagSort);
+  const k={'Pendente':'pend','Em execução':'exec','N/A':'cell-na'};
+  return`<label class="campsel">Campanha<select id="mcSel">${camps.map(([i,x])=>`<option value="${esc(i)}" ${i===id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+  <div class="camphd"><b>${s.p}%</b><div>${miniBar(s)}<span class="muted" style="font-size:15px">${s.k} de ${s.n} concluídos</span></div><a href="#c-${esc(id)}">Ver lista</a></div>
+  <div class="tiles">${tags.map(t=>{const x=c.tags[t].s||'Pendente';return`<button data-c="${esc(id)}" data-t="${esc(t)}" class="${k[x]||''}" style="background:${col(x)}" aria-label="${esc(t)} ${esc(x)}">${esc(t)}</button>`}).join('')||'<p class="muted" style="grid-column:1/-1">Nenhuma TAG desta frota na campanha.</p>'}</div>`;
 }
 function vPainel(){
   const all=campList();
@@ -312,7 +486,7 @@ function vPainel(){
   const rows=[...tags].filter(t=>S.frota==='Todas'||(S.equip[t]?.frota||'—')===S.frota).sort(tagSort);
   $('view').innerHTML=`
   <h1>${g}% das campanhas em andamento concluídas</h1>
-  <p class="lead">${k} de ${n} aplicações feitas em ${act.length} campanhas ativas. Toque em qualquer quadrado do mapa para registrar status, OS/OM e fotos.</p>
+  <p class="lead">${k} de ${n} aplicações feitas em ${act.length} campanhas ativas. ${toque()} em qualquer quadrado do mapa para registrar status, OS/OM e fotos.</p>
   <div class="kpis">
     <div class="kpi"><b>${act.length}</b><span>campanhas em andamento</span></div>
     <div class="kpi g"><b>${k}</b><span>aplicações concluídas</span></div>
@@ -320,9 +494,10 @@ function vPainel(){
     <div class="kpi r"><b>${pen}</b><span>com pendência (BL, peça, anomalia)</span></div>
   </div>
   <div class="row"><div class="chips" id="fil">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div><span class="sp"></span>
-  <select class="search" id="frSel" aria-label="Frota" style="width:auto">${frotas.map(f=>`<option ${S.frota===f?'selected':''}>${esc(f)}</option>`).join('')}</select></div>
+  <select class="search" id="frSel" aria-label="Frota" style="width:auto">${frotas.map(f=>`<option value="${esc(f)}" ${S.frota===f?'selected':''}>${f==='Todas'?'Todas as frotas':esc(f)}</option>`).join('')}</select></div>
   <div class="legend">${ST.map(s=>`<span><i class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}"></i>${s}</span>`).join('')}</div>
-  ${camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
+  ${ver()==='cel'&&camps.length?`<div class="modo"><button data-modo="camp" class="${S.modo==='camp'?'on':''}">Por campanha</button><button data-modo="mapa" class="${S.modo==='mapa'?'on':''}">Mapa completo</button></div>`:''}
+  ${ver()==='cel'&&S.modo==='camp'&&camps.length?mapaCel(camps):camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
   <tr class="pcrow"><th class="t">Progresso</th>${camps.map(([id,c])=>{const s=stats(c);return`<th class="pc" title="${esc(c.nome)}: ${s.k} de ${s.n} concluídos"><b>${s.p}<small>%</small></b><i><u style="height:${s.p}%"></u></i></th>`}).join('')}</tr></thead>
   <tbody>${rows.map(t=>`<tr><th class="t">${esc(t)}</th>${camps.map(([id,c])=>{const r=c.tags?.[t];if(!r)return'<td></td>';const s=r.s||'Pendente';return`<td><button data-c="${esc(id)}" data-t="${esc(t)}" class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}" title="${esc(t)} · ${esc(c.sigla)}: ${esc(s)}${r.os?' · OS '+esc(r.os):''}" aria-label="${esc(t)} ${esc(c.sigla)} ${esc(s)}"></button></td>`}).join('')}</tr>`).join('')}</tbody>
 </table></div>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}
@@ -345,7 +520,7 @@ function vCamp(id){
   <p class="lead">${c.inicio?'Início em '+fmtD(c.inicio)+'. ':''}${esc(c.desc||'')}</p></div>
   <div class="big">${s.p}%<small>${s.k} de ${s.n} concluídos${s.cnt['N/A']?` · ${s.cnt['N/A']} N/A`:''}</small></div></div>
   <div style="margin:14px 0">${miniBar(s)}</div>
-  <div class="row"><button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span><span class="sp"></span><span class="muted" style="font-size:14px">${s.ev} de ${s.n} TAGs com foto de evidência${can('edit')?' · toque na linha para registrar':''}</span></div>
+  <div class="row"><button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span><span class="sp"></span><span class="muted" style="font-size:14px">${s.ev} de ${s.n} TAGs com foto de evidência${can('edit')?` · ${toque().toLowerCase()} na linha para registrar`:''}</span></div>
   <div class="row" style="margin-top:16px"><div class="chips" id="cfil">${['Todos',...ST].map(f=>`<button class="chip ${S.cf===f?'on':''}" data-cf="${f}">${f}${f!=='Todos'?' ('+s.cnt[f]+')':''}</button>`).join('')}</div><span class="sp"></span><input class="search" id="q" placeholder="Buscar TAG ou OS" value="${esc(S.q)}"></div>
   <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Status</th><th>Data</th><th>OS / OM</th><th>Responsável</th><th>Observação</th>${campos.length&&campos.length<=3?campos.map(f=>`<th>${esc(f.n)}</th>`).join(''):''}<th>Evidências</th></tr></thead>
   <tbody>${tags.map(t=>{const r=c.tags[t];const ph=[...(r.fa||[]).slice(0,1),...(r.fd||[]).slice(0,1)];return`<tr data-t="${esc(t)}"><td data-l="TAG"><b>${esc(t)}</b></td><td data-l="Série">${esc(S.equip[t]?.serie||'')}</td><td data-l="Status">${stsTag(r.s||'Pendente')}</td><td data-l="Data">${fmtD(r.d)}</td><td data-l="OS / OM">${esc(r.os||'')}</td><td data-l="Responsável">${esc(r.r||'')}</td><td data-l="Observação">${esc(r.o||'')}${campos.length>3&&r.x?`<div class="muted" style="font-size:12px">${esc(Object.entries(r.x).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}</td>${campos.length&&campos.length<=3?campos.map(f=>`<td>${esc(r.x?.[f.n]??'')}</td>`).join(''):''}<td data-l="Evidências">${ph.length?`<div class="ph">${ph.map(p=>`<img src="${blob(p)}" data-p="${esc(p)}" alt="" loading="lazy">`).join('')}</div><div class="muted" style="font-size:12px">${(r.fa||[]).length} antes · ${(r.fd||[]).length} depois</div>`:(r.s==='Concluído'?'<span class="nofoto">Sem foto</span>':'')}</td></tr>`}).join('')}</tbody></table>`;
@@ -355,7 +530,7 @@ function cadTabs(){return''}
 function vCad(){
   const l=campList();
   $('view').innerHTML=`${cadTabs('cadastro')}<div class="row"><h1 style="margin-right:auto">Campanhas cadastradas</h1>${can('admin')?'<button class="btn pri" id="newC">+ Nova campanha</button>':''}</div>
-  <p class="lead">${l.length} campanhas. ${can('admin')?'Toque numa linha para editar nome, status, TAGs da frota e campos extras.':'Só administradores alteram o cadastro.'}</p>
+  <p class="lead">${l.length} campanhas. ${can('admin')?toque()+' numa linha para editar nome, status, TAGs da frota e campos extras.':'Só administradores alteram o cadastro.'}</p>
   <table class="list stack"><thead><tr><th>Campanha</th><th>Sigla</th><th>Status</th><th>Início</th><th>TAGs</th><th>Campos extras</th><th>%</th></tr></thead><tbody>${l.map(([id,c])=>{const s=stats(c);return`<tr data-cad="${esc(id)}"><td data-l="Campanha"><b>${esc(c.nome)}</b></td><td data-l="Sigla">${esc(c.sigla||'')}</td><td data-l="Status"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span></td><td data-l="Início">${fmtD(c.inicio)}</td><td data-l="TAGs">${Object.keys(c.tags||{}).length}</td><td data-l="Campos extras">${(c.campos||[]).length||''}</td><td data-l="%">${s.p}%</td></tr>`}).join('')}</tbody></table>`;
 }
 function vFrota(){
@@ -513,10 +688,13 @@ async function exportPdf(id){
 
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
-  if(e.target.closest('#menuBtn')){abrirMenu();return}
+  const bv=e.target.closest('[data-ver]');if(bv){escolherVer(bv.dataset.ver);return}
+  if(e.target.closest('#trocaVer')){escolherVer(null);return}
+  if(e.target.closest('#menuBtn')){if(ver()==='pc')menuPc(document.documentElement.classList.contains('semmenu'));else abrirMenu();return}
   if(e.target.closest('#menuClose')||e.target.closest('#scrim')){fecharMenu();return}
   const t=e.target.closest('[data-close],button,img[data-lb],tr[data-t],tr[data-e],tr[data-cad]');if(!t)return;
   if(t.matches('[data-close]')){t.closest('dialog').close();return}
+  if(t.dataset.modo){S.modo=t.dataset.modo;render();return}
   if(t.dataset.f){S.fil=t.dataset.f;render();return}
   if(t.dataset.cf){S.cf=t.dataset.cf;render();return}
   if(t.dataset.c&&t.dataset.t){openReg(t.dataset.c,t.dataset.t);return}
@@ -541,6 +719,7 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.id==='mcSel'){S.mc=t.value;render()}
   if(t.id==='frSel'){S.frota=t.value;render()}
   if(t.dataset.add&&t.files?.length){addFotos(t.dataset.add,[...t.files]);t.value=''}
   if(t.dataset.u)setPapel(t.dataset.u,t.value);
@@ -606,6 +785,7 @@ $('fLogin').addEventListener('submit',async e=>{e.preventDefault();const u=$('lg
   $('lgPass').value='';$('login').hidden=true;sessao(data.user)});
 function rerender(){const open=document.querySelector('dialog[open]');const f=document.activeElement;if(open)return void(window._pend=true);if(f&&f.id==='q'){const p=f.selectionStart;render();const q=$('q');if(q){q.focus();q.setSelectionRange(p,p)}}else render()}
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',()=>{if(window._pend){window._pend=false;render()}}));
+if(ver()==='pc')menuPc(true);
 route();
 start();
 }
