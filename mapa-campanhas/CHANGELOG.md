@@ -18,3 +18,10 @@
 - Correção: no celular as tabelas não viravam lista com rótulos (a regra `table.list td` vencia `.stack td`); agora usam `table.list.stack`.
 - **% no mapa (versão 18/12 f)**, pedido do Daniel: o Mapa de status ganhou a linha "Progresso" logo abaixo dos nomes das campanhas, com o % e uma barrinha verde de cada campanha. A linha fica fixa ao rolar. A antiga linha de % no rodapé do mapa saiu.
 - **Layout no padrão do GGP (versão 18/12 g)**, pedido do Daniel: topo grande grafite com selo "MC" e faixa amarela (igual ao GGP), barra branca fixa com botão de menu ☰ e o nome da página, e menu lateral com ícones (Mapa de status, Gestão de campanhas, Cadastro de campanhas; Configurações: Frota e Usuários). As sub-abas do Cadastro saíram (Frota e Usuários estão no menu). Indicadores no estilo do GGP (número em seta colorida). Correção: o botão "Entrar" ficava invisível na barra branca.
+
+## 2026-12-22
+- **Duas versões do app: Celular e PC/Notebook (versão 22/12)**, pedido do Daniel. Ao abrir o link aparece uma tela com dois botões e a pessoa escolhe. A escolha vale enquanto a aba estiver aberta (F5 não pergunta de novo); abrir o link de novo mostra a tela outra vez. Para mudar no meio do uso: menu ☰ → *Trocar versão*.
+- **Celular**: coluna única, letras e botões maiores, barra fixa embaixo (Mapa, Gestão, Cadastro), registro e cadastro em tela cheia, tabelas viram cartões. O mapa abre em *Por campanha* (escolhe a campanha e vê as TAGs em blocos coloridos com o nome); *Mapa completo* mostra a grade inteira com quadrados de 44 px.
+- **PC/Notebook**: menu lateral sempre aberto (o ☰ recolhe), conteúdo na largura toda da janela, mapa preenchendo a tela, cabeçalho das tabelas fixo ao rolar, registro da TAG em duas colunas (dados à esquerda, fotos à direita).
+- O layout não muda mais sozinho pela largura da tela: as regras `@media(max-width)` saíram e quem manda é a versão escolhida.
+- O filtro de frota mostra "Todas as frotas" em vez de "Todas". Sem mudança no banco de dados.
