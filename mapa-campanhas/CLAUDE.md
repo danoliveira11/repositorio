@@ -28,7 +28,7 @@ Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.j
 - Os dois apps usam o mesmo projeto Supabase (mesmo `auth.users`), mas o login do Mapa é `usuario@campanhas.local` e o do GGP `usuario@ggp.local`. O cadastro do Mapa é a tabela `campanhas.papeis` (`user_id, usuario, nome, papel`); o do GGP é `public.perfis`. Nenhum lê o do outro.
 - O trigger `public.novo_usuario()` (do GGP, em `auth.users`) criava perfil no GGP para toda conta nova; agora ignora `@campanhas.local`. As leituras do GGP exigem perfil no GGP.
 - Exceção: a conta do Dono (Daniel) é a mesma nos dois apps, com a mesma senha. Por isso o login tenta `@campanhas.local` e depois `@ggp.local`; conta do GGP sem linha em `campanhas.papeis` não entra.
-- Criar e remover login: página Usuários → Edge Function `campanhas-usuarios` (`supabase/functions/campanhas-usuarios/index.ts`, ações `create` e `delete`, só para o Dono). Não use a `admin-users`, que é do GGP.
+- Criar, editar (nome e login) e remover: página Usuários → Edge Function `campanhas-usuarios` (`supabase/functions/campanhas-usuarios/index.ts`, ações `create`, `update` e `delete`, só para o Dono; o login do Dono não muda por aqui porque é o mesmo do GGP). Não use a `admin-users`, que é do GGP.
 - SQL: `supabase/usuarios_separados.sql`.
 
 | Papel | Pode |

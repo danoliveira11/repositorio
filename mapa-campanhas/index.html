@@ -331,17 +331,17 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
   <div class="esc-b">
     <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
     <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
-  </div><small class="v">versão 22/12 c</small>
+  </div><small class="v">versão 22/12 d</small>
 </div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 c</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 d</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 22/12 c</div>
+  <div class="stamp">versão 22/12 d</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -413,6 +413,12 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
     <label>Potência (HP)<input id="eHp" inputmode="numeric"></label>
   </div>
   <div class="df"><button type="button" class="btn dan" id="eDel" style="margin-right:auto">Remover</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Salvar</button></div>
+</form></dialog>
+
+<dialog id="dlgUsr"><form method="dialog" id="fUsr">
+  <div class="dh"><h3>Editar usuário</h3><button type="button" class="btn" data-close>Fechar</button></div>
+  <div class="db"><label>Nome<input id="uNome" required></label><label>Login<input id="uLogin" autocapitalize="none" autocomplete="off" required></label><span class="muted" id="uAviso" style="font-size:14px"></span><div class="err" id="uErr" role="alert"></div></div>
+  <div class="df"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri" id="uSalvar">Salvar</button></div>
 </form></dialog>
 
 <dialog id="dlgOk"><div class="dh"><h3 id="okTitle">Confirmar</h3></div><div class="db" id="okBody"></div><div class="df"><button class="btn" id="okNo">Cancelar</button><button class="btn dan" id="okYes">Confirmar</button></div></dialog>
@@ -552,8 +558,14 @@ async function vUsers(){
     <label>Senha inicial<input id="nuSenha" type="password" minlength="8" required></label>
     <label>Papel aqui<select id="nuPapel"><option value="tecnico">Técnico</option><option value="leitor">Leitor</option><option value="admin">Administrador</option></select></label>
     <button class="btn pri">Criar usuário</button><span class="muted" style="font-size:13px">Não cria acesso no GGP.</span></form>`:''}
-  <table class="list stack"><thead><tr><th>Pessoa</th><th>Login</th><th>Papel no app</th><th>Acesso</th></tr></thead><tbody>${l.map(([id,p])=>{const fixo=!adm||p.papel==='dono';return`<tr><td><b>${esc(p.nome||p.usuario)}</b>${id===S.uid?' (você)':''}</td><td>${esc(p.usuario||'')}</td><td>${fixo?(p.papel==='dono'?'Dono':PAP[p.papel]):`<select data-u="${esc(id)}" class="search" style="width:auto" aria-label="Papel de ${esc(p.nome||p.usuario)}">${Object.entries(PAP).map(([k,v])=>`<option value="${k}" ${p.papel===k?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${fixo?'':`<button class="btn dan" data-delu="${esc(id)}">Remover</button>`}</td></tr>`}).join('')}</tbody></table>`;
+  <table class="list stack"><thead><tr><th>Pessoa</th><th>Login</th><th>Papel no app</th><th>Acesso</th></tr></thead><tbody>${l.map(([id,p])=>{const fixo=!adm||p.papel==='dono';return`<tr><td><b>${esc(p.nome||p.usuario)}</b>${id===S.uid?' (você)':''}</td><td>${esc(p.usuario||'')}</td><td>${fixo?(p.papel==='dono'?'Dono':PAP[p.papel]):`<select data-u="${esc(id)}" class="search" style="width:auto" aria-label="Papel de ${esc(p.nome||p.usuario)}">${Object.entries(PAP).map(([k,v])=>`<option value="${k}" ${p.papel===k?'selected':''}>${v}</option>`).join('')}</select>`}</td><td>${adm?`<div class="row"><button class="btn" data-edu="${esc(id)}">Editar</button>${fixo?'':`<button class="btn dan" data-delu="${esc(id)}">Remover</button>`}</div>`:''}</td></tr>`}).join('')}</tbody></table>`;
 }
+let UE=null;
+function openUsr(id){const p=PERF[id];if(!p||!can('dono'))return;UE=id;const dono=p.papel==='dono';$('uNome').value=p.nome||'';$('uLogin').value=p.usuario||'';$('uLogin').disabled=dono;
+  $('uAviso').textContent=dono?'Seu login é o mesmo do GGP, por isso só o nome pode ser mudado aqui.':'Se mudar o login, a pessoa passa a entrar com o novo. A senha continua a mesma.';$('uErr').textContent='';$('dlgUsr').showModal()}
+async function saveUsr(){$('uErr').textContent='';$('uSalvar').disabled=true;
+  try{await apiUsuarios({action:'update',user_id:UE,nome:$('uNome').value.trim(),usuario:$('uLogin').value.trim()});await carregar();$('dlgUsr').close();toast('Usuário atualizado');render()}
+  catch(err){$('uErr').textContent=err.message}finally{$('uSalvar').disabled=false}}
 async function apiUsuarios(corpo){const {data:{session}}=await sb.auth.getSession();const res=await fetch(CONFIG.SUPABASE_URL+'/functions/v1/campanhas-usuarios',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session?.access_token},body:JSON.stringify(corpo)});
   const j=await res.json().catch(()=>({}));if(!res.ok)throw new Error(j.error||('Erro '+res.status));return j}
 /* ---------- registro (tag) ---------- */
@@ -708,6 +720,7 @@ document.addEventListener('click',async e=>{
   if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
   if(t.tagName==='TR'&&t.dataset.e&&can('admin')){openEq(t.dataset.e);return}
   if(t.tagName==='TR'&&t.dataset.cad){if(can('admin'))openCamp(t.dataset.cad);return}
+  if(t.dataset.edu){openUsr(t.dataset.edu);return}
   if(t.dataset.delu){const p=PERF[t.dataset.delu];if(p&&await confirmar('Remover usuário?',`${p.nome||p.usuario} perde o acesso ao Mapa de Campanhas. Os registros que fez continuam.`)){t.disabled=true;try{await apiUsuarios({action:'delete',user_id:t.dataset.delu});toast('Usuário removido');await carregar();render()}catch(err){t.disabled=false;toast(err.message)}}return}
   if(t.id==='newC')openCamp();
   if(t.id==='editC')openCamp(location.hash.slice(3));
@@ -741,6 +754,7 @@ document.addEventListener('submit',async e=>{
 });
 $('fReg').addEventListener('submit',e=>{e.preventDefault();saveReg()});
 $('fCamp').addEventListener('submit',e=>{e.preventDefault();saveCamp()});
+$('fUsr').addEventListener('submit',e=>{e.preventDefault();saveUsr()});
 $('fEq').addEventListener('submit',e=>{e.preventDefault();saveEq()});
 addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('open'))fecharMenu()});
