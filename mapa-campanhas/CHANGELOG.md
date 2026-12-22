@@ -25,3 +25,7 @@
 - **PC/Notebook**: menu lateral sempre aberto (o ☰ recolhe), conteúdo na largura toda da janela, mapa preenchendo a tela, cabeçalho das tabelas fixo ao rolar, registro da TAG em duas colunas (dados à esquerda, fotos à direita).
 - O layout não muda mais sozinho pela largura da tela: as regras `@media(max-width)` saíram e quem manda é a versão escolhida.
 - O filtro de frota mostra "Todas as frotas" em vez de "Todas". Sem mudança no banco de dados.
+- **Permissões por papel (versão 22/12 b)**, pedido do Daniel: *Técnico* preenche os registros (status, data, OS/OM, observação, campos extras e fotos); *Leitor* só visualiza e exporta PDF; a página *Usuários* aparece e funciona **só para o Dono** do GGP (antes qualquer administrador via). *Administrador* continua cuidando do cadastro de campanhas e da frota.
+- O papel agora vem do banco (`campanhas.meu_papel()`), então o que a tela mostra é sempre o que o banco permite. O topo mostra o papel de quem está usando, com ou sem login.
+- Banco: novo `supabase/permissoes.sql` (só o Dono grava papéis; novo modo opcional "sem login só visualiza").
+- **Login obrigatório para todos**, decisão do Daniel: depois de escolher Celular ou PC, quem não está logado vai para a tela de login. Sem login o banco não entrega nenhum dado. Encerra o acesso aberto de 17/12.

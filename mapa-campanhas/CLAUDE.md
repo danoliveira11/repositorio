@@ -23,10 +23,18 @@ App web (versões Celular e PC/Notebook, escolhidas na abertura) para gerir as c
 Status do registro: Pendente, Programado, Em execução, Com pendência, Concluído, N/A. **% = Concluído / (total − N/A).**
 Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.jpg`, comprimidas no navegador (máx. 1600 px). Exibidas por signed URL (1 h).
 
-## Papéis
-- `campanhas.meu_papel()`: dono do GGP → `admin`; outro usuário com perfil no GGP → `campanhas.papeis.papel` ou `leitor` por padrão; sem perfil → sem acesso.
-- admin: campanhas, frota, papéis, excluir. tecnico: grava `registros` e fotos. leitor: só lê e exporta PDF.
-- Criar login novo: só o Dono, pela aba Usuários (chama a Edge Function `admin-users` do GGP, que cria o usuário como `viewer` no GGP) e depois define o papel aqui.
+## Papéis (desde 22/12 b)
+| Quem | Pode |
+|---|---|
+| Dono (perfil `dono` no GGP) | tudo, e é o único que vê a página Usuários, cria login e define papéis |
+| admin | campanhas, frota, registros, fotos, excluir |
+| tecnico | registros (status, data, OS/OM, campos, observação) e fotos |
+| leitor | só visualiza e exporta PDF (papel padrão de quem tem login no GGP e nenhum papel aqui) |
+| sem login | depende de `campanhas.config.acesso_aberto` (ver "Acesso sem login") |
+
+- Quem decide é o banco: `campanhas.meu_papel()` e `campanhas.sou_dono()` nas políticas RLS. O app lê o papel por `rpc('meu_papel')` em `carregar()` (se falhar, assume leitor) e usa `can('dono'|'admin'|'edit')` só para mostrar ou esconder ações.
+- `#usuarios` sem ser Dono volta para o mapa; o link `#navUsr` fica escondido.
+- Criar login novo: página Usuários (Edge Function `admin-users` do GGP, cria como `viewer` no GGP) e depois o papel aqui.
 
 ## Duas versões: Celular e PC/Notebook (desde 22/12)
 Um só `index.html`, mesmos dados e mesmas funções; muda o layout conforme `<html data-v="cel|pc">`, **escolhido pela pessoa** e nunca pela largura da tela.
@@ -40,13 +48,13 @@ Um só `index.html`, mesmos dados e mesmas funções; muda o layout conforme `<h
 ## Mapa do código (`index.html`, ~790 linhas)
 Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- nome ---------- */`. Ache com `grep -n "^/\* ----------\|^function \|^async function " index.html` e leia só o trecho necessário.
 - **Topo do script**: `ST` (status), `SV`/`RGB` (cores), `PAP` (papéis), `S` (estado global: `camps`, `equip`, `usr`, `role`, filtros), `CONFIG` (URL/anon key do Supabase, `DOMINIO_LOGIN`, `BUCKET`), `DBX(t)` = `sb.schema('campanhas').from(t)`, helpers `esc`, `fmtD`, `today`, `can('admin'|'edit')`, `stats(c)` (contagem e %), `signAll(paths)` (signed URLs das fotos; `<img data-p>` é preenchida depois).
-- **views / páginas** (desde 18/12 e o app tem 3 páginas no menu): **Mapa de status** `#painel` → `vPainel` (KPIs + mapa TAG × campanha com linha fixa "Progresso" no cabeçalho: % e barrinha por campanha, `tr.pcrow`, sticky em top:150px = altura do `th.c`; + barras); **Gestão de campanhas** `#gestao` (alias antigo `#campanhas`) → `vCamps` (cards com %, nº de TAGs com foto) e `#c-<id>` → `vCamp` (tabela por TAG com status, OS/OM e coluna Evidências; toque na linha abre o registro; "Sem foto" em vermelho quando Concluído sem evidência; sem botão de editar cadastro); **Cadastro** `#cadastro` → `vCad` (tabela das campanhas; linha `tr[data-cad]` abre `openCamp`; "+ Nova campanha"), com sub-abas `cadTabs()` para `#frota` → `vFrota` e `#usuarios` → `vUsers` (papéis; criar login só para dono via Edge Function `admin-users` do GGP). `NAV` mapeia hash → aba ativa; `route()`, `render()`. `stats(c)` devolve também `ev` (TAGs com alguma foto).
+- **views / páginas** (desde 18/12 e o app tem 3 páginas no menu): **Mapa de status** `#painel` → `vPainel` (KPIs + mapa TAG × campanha com linha fixa "Progresso" no cabeçalho: % e barrinha por campanha, `tr.pcrow`, sticky em top:150px = altura do `th.c`; + barras); **Gestão de campanhas** `#gestao` (alias antigo `#campanhas`) → `vCamps` (cards com %, nº de TAGs com foto) e `#c-<id>` → `vCamp` (tabela por TAG com status, OS/OM e coluna Evidências; toque na linha abre o registro; "Sem foto" em vermelho quando Concluído sem evidência; sem botão de editar cadastro); **Cadastro** `#cadastro` → `vCad` (tabela das campanhas; linha `tr[data-cad]` abre `openCamp`; "+ Nova campanha"), com sub-abas `cadTabs()` para `#frota` → `vFrota` e `#usuarios` → `vUsers` (só Dono; papéis e criar login via Edge Function `admin-users` do GGP). `NAV` mapeia hash → aba ativa; `route()`, `render()`. `stats(c)` devolve também `ev` (TAGs com alguma foto).
 - **registro (tag)**: `openReg(cid,tag)` abre `#dlgReg`; `segDraw` (botões de status), `fotoDraw`/`addFotos`/`shrink` (fotos → bucket), `saveReg` (upsert em `registros`, acrescenta `h[]`, apaga do bucket fotos removidas).
 - **campanha (cadastro)**: `openCamp`/`saveCamp` (upsert em `campanhas`, insere/apaga linhas de `registros` conforme TAGs marcadas). Campos extras: textarea, uma linha por campo, sufixo `:n` = número.
 - **frota**: `openEq`/`saveEq`.
 - **PDF**: `exportPdf(id)` carrega jsPDF sob demanda; capa, barra de %, tabela colorida por status, páginas de fotos antes/depois (`imgData` reduz para 1000 px).
 - **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).
-- **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, calcula `S.role`), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
+- **dados**: `carregar()` (lê as 4 tabelas + `public.perfis`, monta `S.camps[id].tags`, lê `S.role` do banco), `sessao(u)` (com ou sem usuário; liga realtime uma vez), `start()`, login em `#fLogin`.
 
 ## Identidade visual (Sotreq, desde 18/12 d) e menu no padrão GGP (desde 18/12 g)
 Layout copiado do GGP (ggp-gestao-paradas): topo `header.top` grafite com selo amarelo "MC", título, subtítulo amarelo e linha da frota, faixa amarela de 6px; abaixo uma barra branca fixa `.tabs#tbar` com botão ☰ `#menuBtn`, nome da página `#curPage` (de `TIT`) e à direita `#me` (login/sair). Menu lateral `aside.drawer#drawer` (deslizante no celular, fixo no PC; grafite, itens com ícone SVG, item ativo com borda amarela) com `nav#nav`: Mapa de status, Gestão de campanhas, Cadastro de campanhas e, em "Configurações", Frota e Usuários; rodapé `#drFoot` mostra quem está logado. `abrirMenu()/fecharMenu()`; fecha no ✕, no fundo escuro `#scrim`, com Esc e ao trocar de página (`route()`). KPIs no estilo GGP (número em seta colorida `--k`, bolinha no canto). Para incluir página nova: link em `#nav` (e em `#bnav`, se for principal), entrada em `NAV` e `TIT`, e a view em `render()`.
@@ -62,5 +70,6 @@ Conferir visual sem Supabase: servir o index.html com um mock de `window.supabas
 sed -n '/^<script>$/,/^<\/script>/p' index.html | sed '1d;$d' > /tmp/app.js && node --check /tmp/app.js
 ```
 
-## Acesso aberto (temporário)
-Desde 2026-12-17, a pedido do Daniel, o app funciona **sem login**: `campanhas.meu_papel()` devolve `admin` para quem não está logado enquanto `campanhas.config` tiver `acesso_aberto = 'true'` (ver `supabase/acesso_aberto.sql`). O login do GGP continua disponível pelo botão "Entrar". A sessão do Supabase deste app fica numa chave própria do localStorage (`mapa-campanhas-auth`), separada da do GGP (os dois estão no mesmo endereço danoliveira11.github.io). O app **nunca abre a tela de login sozinho**: só pelo botão Entrar. Se a carga falhar, mostra o erro com "Tentar de novo". Se a sessão salva falhar, `sessao()` descarta essa sessão local e tenta sem login. Para voltar a exigir login: `update campanhas.config set valor='false' where chave='acesso_aberto';` (o app então mostra a tela de login quando não há sessão).
+## Acesso sem login
+`campanhas.config`, chave `acesso_aberto`: `'true'` = sem login pode tudo (modo de 17/12, `supabase/acesso_aberto.sql`); `'leitura'` = sem login só visualiza; `'false'` = login obrigatório. Os modos `'leitura'` e a trava de papéis só para o Dono vêm de `supabase/permissoes.sql`, que deixa em **`'false'`: login obrigatório, decisão do Daniel em 2026-12-22**. Trocar depois: `update campanhas.config set valor='...' where chave='acesso_aberto';`.
+A sessão do Supabase deste app fica numa chave própria do localStorage (`mapa-campanhas-auth`), separada da do GGP. A tela de login abre sozinha só quando `meu_papel()` devolve nulo para quem não está logado (login obrigatório), sem o botão "Continuar sem login"; nos outros modos, só pelo botão Entrar. Se a carga falhar, mostra o erro com "Tentar de novo". Se a sessão salva falhar, `sessao()` descarta essa sessão local e tenta sem login.
