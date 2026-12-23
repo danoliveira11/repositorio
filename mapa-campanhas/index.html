@@ -117,6 +117,16 @@ table.cons{width:100%;border-collapse:collapse;margin-top:14px;background:var(--
 .cons td.st{white-space:nowrap;font-weight:500;background:var(--soft)}
 .cons td.st.Em{background:light-dark(#FFF2A0,#4A4215);color:light-dark(#4D4100,#FFE68C)}
 .cons td.st.Co{background:light-dark(#dff3e8,#0f2e1f);color:var(--s-ok)}
+/* anexos da campanha */
+.anx{display:flex;flex-wrap:wrap;gap:10px}
+.anx>div{position:relative;width:132px}
+.anx img,.anx .arq{display:block;width:132px;height:100px;border:1px solid var(--line);border-radius:var(--r);background:var(--soft)}
+.anx img{object-fit:cover;cursor:zoom-in}
+.anx .arq{display:grid;place-items:center;padding:0;font:700 22px var(--hf);color:var(--mut);cursor:pointer}
+.anx .arq:hover{border-color:var(--acc);color:var(--ink)}
+.anx small{display:block;margin-top:4px;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.anx .rm{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;font-size:18px;line-height:1;padding:0}
+.anx label.addf{width:132px;height:100px}
 /* barras */
 .bars{display:grid;gap:8px;margin-top:10px}
 .bar{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 52px;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font-size:14px}
@@ -360,17 +370,17 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
   <div class="esc-b">
     <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
     <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
-  </div><small class="v">versão 23/12</small>
+  </div><small class="v">versão 23/12 b</small>
 </div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 23/12</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 23/12 b</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 23/12</div>
+  <div class="stamp">versão 23/12 b</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -427,10 +437,11 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
       <label>Status<select id="cSt"><option>Planejada</option><option>Em andamento</option><option>Concluída</option><option>Cancelada</option></select></label>
     </div>
     <label>Descrição<textarea id="cDesc" rows="2"></textarea></label>
+    <div><b style="font-size:14px">Fotos e anexos de exemplo</b><div class="muted" style="font-size:13px;margin-bottom:8px">Mostram como a campanha deve ser aplicada. Foto, PDF, Word, Excel ou PowerPoint, até 20 MB cada.</div><div class="anx" id="cAnx"></div></div>
     <div><div class="row" style="margin-bottom:6px"><b style="font-size:14px">Equipamentos (TAGs)</b><span class="sp"></span><span id="cFrotaBtns" class="chips"></span></div><div class="tagsel" id="cTags"></div></div>
     <label>Campos extras (um por linha; termine com “:n” para número)<textarea id="cCampos" rows="3" placeholder="Horímetro (h):n&#10;Tipo de mitigação"></textarea></label>
   </div>
-  <div class="df"><button type="button" class="btn dan" id="cDel" style="margin-right:auto">Excluir campanha</button><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri">Salvar campanha</button></div>
+  <div class="df"><button type="button" class="btn dan" id="cDel" style="margin-right:auto">Excluir campanha</button><span class="muted" id="cMsg" style="font-size:14px"></span><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn pri" id="cSave">Salvar campanha</button></div>
 </form></dialog>
 
 <dialog id="dlgEq"><form method="dialog" id="fEq">
@@ -570,11 +581,12 @@ function vCamp(id){
   <p class="lead">${c.inicio?'Início em '+fmtD(c.inicio)+'. ':''}${esc(c.desc||'')}</p></div>
   <div class="big">${s.p}%<small>${s.k} de ${s.n} concluídos${s.cnt['N/A']?` · ${s.cnt['N/A']} N/A`:''}</small></div></div>
   <div style="margin:14px 0">${miniBar(s)}</div>
+  ${(c.anexos||[]).length?`<section style="margin:0 0 16px"><h2 style="margin-bottom:12px">Exemplo de aplicação</h2><div class="anx">${anxHtml(c.anexos)}</div></section>`:''}
   <div class="row"><button class="btn pri" id="pdfC">Exportar relatório PDF</button><span class="muted" id="pdfMsg" style="font-size:14px"></span><span class="sp"></span><span class="muted" style="font-size:14px">${s.ev} de ${s.n} TAGs com foto de evidência${` · ${toque().toLowerCase()} na linha para ${can('edit')?'registrar':'ver os detalhes'}`}</span></div>
   <div class="row" style="margin-top:16px"><div class="chips" id="cfil">${['Todos',...ST].map(f=>`<button class="chip ${S.cf===f?'on':''}" data-cf="${f}">${f}${f!=='Todos'?' ('+s.cnt[f]+')':''}</button>`).join('')}</div><span class="sp"></span><input class="search" id="q" placeholder="Buscar TAG ou OS" value="${esc(S.q)}"></div>
   <table class="list stack"><thead><tr><th>TAG</th><th>Série</th><th>Status</th><th>Data</th><th>OS / OM</th><th>Responsável</th><th>Observação</th>${campos.length&&campos.length<=3?campos.map(f=>`<th>${esc(f.n)}</th>`).join(''):''}<th>Evidências</th></tr></thead>
   <tbody>${tags.map(t=>{const r=c.tags[t];const ph=[...(r.fa||[]).slice(0,1),...(r.fd||[]).slice(0,1)];return`<tr data-t="${esc(t)}"><td data-l="TAG"><b>${esc(t)}</b></td><td data-l="Série">${esc(S.equip[t]?.serie||'')}</td><td data-l="Status">${stsTag(r.s||'Pendente')}</td><td data-l="Data">${fmtD(r.d)}</td><td data-l="OS / OM">${esc(r.os||'')}</td><td data-l="Responsável">${esc(r.r||'')}</td><td data-l="Observação">${esc(r.o||'')}${campos.length>3&&r.x?`<div class="muted" style="font-size:12px">${esc(Object.entries(r.x).filter(([,v])=>v!==''&&v!=null).map(([k,v])=>k+': '+v).join(' · '))}</div>`:''}</td>${campos.length&&campos.length<=3?campos.map(f=>`<td>${esc(r.x?.[f.n]??'')}</td>`).join(''):''}<td data-l="Evidências">${ph.length?`<div class="ph">${ph.map(p=>`<img src="${blob(p)}" data-p="${esc(p)}" alt="" loading="lazy">`).join('')}</div><div class="muted" style="font-size:12px">${(r.fa||[]).length} antes · ${(r.fd||[]).length} depois</div>`:(r.s==='Concluído'?'<span class="nofoto">Sem foto</span>':'')}</td></tr>`}).join('')}</tbody></table>`;
-  signAll(tags.flatMap(t=>[...(c.tags[t].fa||[]).slice(0,1),...(c.tags[t].fd||[]).slice(0,1)]));
+  signAll((c.anexos||[]).filter(a=>a.t==='foto').map(a=>a.p).concat(tags.flatMap(t=>[...(c.tags[t].fa||[]).slice(0,1),...(c.tags[t].fd||[]).slice(0,1)])));
 }
 function cadTabs(){return''}
 function vCad(){
@@ -631,7 +643,7 @@ function fotoDraw(){const ro=!can('edit');for(const k of['fa','fd'])$(k).innerHT
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
-    const m=1600,sc=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    const m=1600,sc=Math.min(1,m/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*sc);cv.height=Math.round(img.naturalHeight*sc);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
     return await new Promise(ok=>cv.toBlob(b=>ok(b||file),'image/jpeg',.82));}catch{return file}finally{URL.revokeObjectURL(url)}
 }
 async function addFotos(k,files){
@@ -657,8 +669,35 @@ async function saveReg(){
 
 /* ---------- campanha (cadastro) ---------- */
 let CE=null;
+// anexos de exemplo: campanhas.data.anexos = [{p:caminho no bucket, n:nome do arquivo, t:'foto'|'arq'}]
+const MIME={pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
+const extDe=n=>(/\.([^.]+)$/.exec(n||'')?.[1]||'').toLowerCase();
+let CX=null; // anexos em edição: {id, l:lista, novos:caminhos enviados nesta edição, up:envios em curso, fim:diálogo já fechado}
+const anxHtml=(l,ed)=>l.map((a,i)=>`<div>${a.t==='foto'?`<img src="${blob(a.p)}" data-p="${esc(a.p)}" data-lb="${esc(a.p)}" alt="${esc(a.n)}">`:`<button type="button" class="arq" data-arq="${esc(a.p)}" data-n="${esc(a.n)}" aria-label="Abrir ${esc(a.n)}">${esc(extDe(a.n).toUpperCase())}</button>`}<small title="${esc(a.n)}">${esc(a.n)}</small>${ed?`<button type="button" class="rm" data-rmanx="${i}" aria-label="Remover ${esc(a.n)}">×</button>`:''}</div>`).join('');
+function anxDraw(){$('cAnx').innerHTML=anxHtml(CX.l,true)+`<label class="addf">+ Foto ou anexo<input type="file" id="cAnxAdd" accept="image/*,${Object.keys(MIME).map(x=>'.'+x).join(',')}" multiple></label>`;signAll(CX.l.filter(a=>a.t==='foto').map(a=>a.p))}
+async function addAnexos(files){
+  const cx=CX;cx.up+=files.length;$('cSave').disabled=true;$('cMsg').textContent='Enviando…';
+  for(const f of files){try{
+    const ext=extDe(f.name),foto=!MIME[ext];let b=f,tipo=MIME[ext],fim=ext;
+    if(foto){if(!f.type.startsWith('image/'))throw new Error('tipo de arquivo não aceito');b=await shrink(f);if(b===f)throw new Error('não consegui ler essa imagem');tipo='image/jpeg';fim='jpg'}
+    if(b.size>20*1024*1024)throw new Error('maior que 20 MB');
+    const path=`${cx.id}/_anexos/${Date.now()}-${Math.random().toString(36).slice(2,8)}.${fim}`;
+    const {error}=await sb.storage.from(CONFIG.BUCKET).upload(path,b,{contentType:tipo});if(error)throw error;
+    if(cx.fim)sb.storage.from(CONFIG.BUCKET).remove([path]);
+    else{cx.novos.push(path);cx.l.push({p:path,n:f.name||'foto.jpg',t:foto?'foto':'arq'});anxDraw()}
+  }catch(e){toast(`${f.name}: ${e?.message||'falha ao enviar'}`)}cx.up--}
+  if(cx===CX&&!cx.up){$('cSave').disabled=false;$('cMsg').textContent=''}
+}
+// PDF abre em outra aba; os demais baixam com o nome original
+async function abrirArq(p,n){
+  const pdf=extDe(n)==='pdf',w=pdf?window.open('','_blank'):null;
+  const {data,error}=await sb.storage.from(CONFIG.BUCKET).createSignedUrl(p,3600,pdf?{}:{download:n});
+  if(error||!data?.signedUrl){w?.close();toast('Não foi possível abrir o anexo.');return}
+  if(w)w.location.href=data.signedUrl;else location.href=data.signedUrl;
+}
 function openCamp(id){
   CE=id||null;const c=id?S.camps[id]:{nome:'',sigla:'',desc:'',inicio:today(),status:'Em andamento',tags:{},campos:[]};
+  CX={id:id||('c'+Date.now().toString(36)),l:[...(c.anexos||[])],novos:[],up:0,fim:false};$('cSave').disabled=false;$('cMsg').textContent='';anxDraw();
   $('campTitle').textContent=id?'Editar campanha':'Nova campanha';
   $('cNome').value=c.nome;$('cSigla').value=c.sigla||'';$('cDesc').value=c.desc||'';$('cIni').value=c.inicio||'';$('cSt').value=c.status||'Em andamento';
   $('cCampos').value=(c.campos||[]).map(f=>f.n+(f.t==='numero'?':n':'')).join('\n');
@@ -670,21 +709,26 @@ function openCamp(id){
   $('cDel').hidden=!id||!can('admin');$('dlgCamp').showModal();
 }
 async function saveCamp(){
-  const nome=$('cNome').value.trim(),sigla=$('cSigla').value.trim();if(!nome||!sigla)return;
+  const nome=$('cNome').value.trim(),sigla=$('cSigla').value.trim();if(!nome||!sigla||CX.up)return;const cx=CX;
   const campos=$('cCampos').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/:n$/i.test(l)?{n:l.replace(/:n$/i,'').trim(),t:'numero'}:{n:l,t:'texto'});
   const chosen=[...$('cTags').querySelectorAll('input:checked')].map(i=>i.value);
-  const id=CE||('c'+Date.now().toString(36));
+  const id=cx.id;
   const base=CE?S.camps[CE]:{ordem:Object.keys(S.camps).length+1,tags:{}};
   const {tags:old={},...meta}=base;const now=new Date().toISOString();
-  const data={...meta,nome,sigla,desc:$('cDesc').value.trim(),inicio:$('cIni').value||'',status:$('cSt').value,campos};
+  const data={...meta,nome,sigla,desc:$('cDesc').value.trim(),inicio:$('cIni').value||'',status:$('cSt').value,campos,anexos:cx.l};
+  const rem=[...(base.anexos||[]).map(a=>a.p),...cx.novos].filter(p=>!cx.l.some(a=>a.p===p));
   const add=chosen.filter(t=>!old[t]),del=Object.keys(old).filter(t=>!chosen.includes(t));
   try{let {error}=await DBX('campanhas').upsert({id,data,updated_by:S.uid,updated_at:now});if(error)throw error;
+    cx.novos=[];if(rem.length)sb.storage.from(CONFIG.BUCKET).remove(rem);
     if(add.length){({error}=await DBX('registros').insert(add.map(t=>({id:id+'|'+t,campanha:id,tag:t,data:{s:'Pendente'},updated_by:S.uid,updated_at:now}))));if(error)throw error}
     if(del.length){({error}=await DBX('registros').delete().in('id',del.map(t=>id+'|'+t)));if(error)throw error}
     $('dlgCamp').close();toast('Campanha salva');await carregar();render()}
   catch(e){toast('Não foi possível salvar: '+(e?.message||''))}
 }
 function confirmar(t,b){return new Promise(ok=>{$('okTitle').textContent=t;$('okBody').textContent=b;const d=$('dlgOk');d.showModal();$('okYes').onclick=()=>{d.close();ok(true)};$('okNo').onclick=()=>{d.close();ok(false)}})}
+
+// fechou sem salvar: apaga do bucket o que foi enviado nesta edição
+$('dlgCamp').addEventListener('close',()=>{const cx=CX;if(!cx)return;cx.fim=true;if(cx.novos.length)sb.storage.from(CONFIG.BUCKET).remove(cx.novos)});
 
 /* ---------- frota ---------- */
 let EE=null;
@@ -757,6 +801,8 @@ document.addEventListener('click',async e=>{
   if(t.dataset.c&&t.dataset.t){openReg(t.dataset.c,t.dataset.t);return}
   if(t.dataset.s&&E){E.s=t.dataset.s;segDraw();return}
   if(t.dataset.rm){const[k,i]=t.dataset.rm.split(':');E[k].splice(+i,1);fotoDraw();return}
+  if(t.dataset.rmanx){CX.l.splice(+t.dataset.rmanx,1);anxDraw();return}
+  if(t.dataset.arq){abrirArq(t.dataset.arq,t.dataset.n);return}
   if(t.dataset.lb){$('lbImg').src=blob(t.dataset.lb);$('dlgLb').showModal();return}
   if(t.dataset.fr!==undefined){const f=t.dataset.fr;$('cTags').querySelectorAll('input').forEach(i=>{if(!f)i.checked=false;else if(S.equip[i.value]?.frota===f)i.checked=true});return}
   if(t.tagName==='TR'&&t.dataset.t){const id=(location.hash.slice(1)).slice(2);openReg(id,t.dataset.t);return}
@@ -768,7 +814,7 @@ document.addEventListener('click',async e=>{
   if(t.id==='editC')openCamp(location.hash.slice(3));
   if(t.id==='pdfC')exportPdf(location.hash.slice(3));
   if(t.id==='newE')openEq();
-  if(t.id==='cDel'&&CE){if(await confirmar('Excluir campanha?',`“${S.camps[CE].nome}” e todos os registros dela serão apagados. Essa ação não pode ser desfeita.`)){const {error}=await DBX('campanhas').delete().eq('id',CE);if(error){toast('Sem permissão para excluir.');return}$('dlgCamp').close();await carregar();location.hash='cadastro';toast('Campanha excluída');render()}}
+  if(t.id==='cDel'&&CE){if(await confirmar('Excluir campanha?',`“${S.camps[CE].nome}” e todos os registros dela serão apagados. Essa ação não pode ser desfeita.`)){const anx=(S.camps[CE].anexos||[]).map(a=>a.p);const {error}=await DBX('campanhas').delete().eq('id',CE);if(error){toast('Sem permissão para excluir.');return}if(anx.length)sb.storage.from(CONFIG.BUCKET).remove(anx);$('dlgCamp').close();await carregar();location.hash='cadastro';toast('Campanha excluída');render()}}
   if(t.id==='eDel'&&EE){if(await confirmar('Remover equipamento?',`${EE} sai do cadastro da frota. Os registros nas campanhas continuam.`)){const {error}=await DBX('frota').delete().eq('id',EE);if(error){toast('Sem permissão.');return}$('dlgEq').close();await carregar();render()}}
   if(t.id==='btnSair'){await sb.auth.signOut();location.reload()}
   if(t.id==='btnSenha'){$('dlgSenha').showModal()}
@@ -780,6 +826,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='mcSel'){S.mc=t.value;render()}
   if(t.id==='frSel'){S.frota=t.value;render()}
+  if(t.id==='cAnxAdd'&&t.files?.length){addAnexos([...t.files]);t.value=''}
   if(t.dataset.add&&t.files?.length){addFotos(t.dataset.add,[...t.files]);t.value=''}
   if(t.dataset.u)setPapel(t.dataset.u,t.value);
 });
