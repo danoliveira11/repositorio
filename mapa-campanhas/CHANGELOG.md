@@ -33,3 +33,9 @@
 - Banco: `supabase/usuarios_separados.sql`.
 - **Editar usuários (versão 22/12 d)**, pedido do Daniel: na página Usuários, o botão *Editar* muda o nome e o login. A senha e o papel não mudam. No cadastro do Dono só o nome é editável, porque o login é o mesmo do GGP. Ação `update` na função `campanhas-usuarios`.
 - **Técnico cadastra campanhas (versão 22/12 e)**, pedido do Daniel: além de preencher os registros, o Técnico agora cria e edita campanhas. Para o Leitor, a página Cadastro e todas as ações de preenchimento não aparecem. Excluir campanha e editar a frota continuam com Administrador e Dono. Banco: `supabase/tecnico_campanhas.sql`.
+
+
+## 2026-12-23
+- **Mapa Consolidado (versão 23/12)**, pedido do Daniel: botão no Mapa de status que abre uma tabela no modelo da planilha dele, com número, campanha, data de início, aderência (% em barra verde) e status. Tem o mesmo filtro por status; tocar no nome abre a campanha.
+- **Data no Mapa de status**, pedido do Daniel: a data de início aparece acima do nome de cada campanha e o mapa fica em ordem crescente de data. No celular, em *Por campanha*, a data aparece acima do nome escolhido e a lista segue a mesma ordem. Campanhas sem data ficam no fim com "—" até a data ser preenchida no Cadastro.
+- Sem mudança no banco de dados.
