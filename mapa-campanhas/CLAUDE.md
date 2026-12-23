@@ -17,13 +17,14 @@ A "data da campanha" mostrada nas telas é sempre `data.inicio` (campo Início d
 
 | Tabela | Conteúdo |
 |---|---|
-| `campanhas` | `id`, `data` = `{nome, sigla, desc, inicio, status (Planejada/Em andamento/Concluída/Cancelada), ordem, campos:[{n,t:'texto'|'numero'}]}` |
+| `campanhas` | `id`, `data` = `{nome, sigla, desc, inicio, status (Planejada/Em andamento/Concluída/Cancelada), ordem, campos:[{n,t:'texto'|'numero'}], anexos:[{p:caminho,n:nome do arquivo,t:'foto'|'arq'}]}` |
 | `registros` | uma linha por campanha × TAG (`id = campanha|TAG`), `data` = `{s, d, os, r, o, x:{campo:valor}, fa:[paths], fd:[paths], h:[{t,u,s}], t, u}` |
 | `frota` | `id` = TAG, `data` = `{serie, frota, hp}` |
 | `papeis` | `user_id`, `usuario`, `nome`, `papel` = dono/admin/tecnico/leitor |
 
 Status do registro: Pendente, Programado, Em execução, Com pendência, Concluído, N/A. **% = Concluído / (total − N/A).**
 Fotos: bucket privado `campanhas-fotos`, caminho `<campanha>/<TAG>/<ts>-<rand>.jpg`, comprimidas no navegador (máx. 1600 px). Exibidas por signed URL (1 h).
+Anexos de exemplo da campanha (desde 23/12 b): mesmo bucket, em `<campanha>/_anexos/`. Foto (comprimida para JPEG), PDF, Word, Excel ou PowerPoint, até 20 MB. Os tipos e o limite do bucket vêm de `supabase/anexos_campanha.sql`; tipo novo precisa entrar lá e em `MIME` no `index.html`.
 
 ## Usuários e papéis (cadastro próprio, separado do GGP desde 22/12 c)
 **Regra do Daniel: acesso do Mapa de Campanhas e acesso do GGP são coisas distintas; criar, mudar ou remover num app não pode aparecer no outro.**
@@ -58,7 +59,7 @@ Tudo num `<script>` no fim do arquivo, dividido por comentários `/* ---------- 
 - **Topo do script**: `ST` (status), `SV`/`RGB` (cores), `PAP` (papéis), `S` (estado global: `camps`, `equip`, `usr`, `role`, filtros), `CONFIG` (URL/anon key do Supabase, `DOMINIO_LOGIN`, `BUCKET`), `DBX(t)` = `sb.schema('campanhas').from(t)`, helpers `esc`, `fmtD`, `today`, `can('admin'|'edit')`, `stats(c)` (contagem e %), `signAll(paths)` (signed URLs das fotos; `<img data-p>` é preenchida depois).
 - **views / páginas** (desde 18/12 e o app tem 3 páginas no menu): **Mapa de status** `#painel` → `vPainel` (KPIs + mapa TAG × campanha com linha fixa "Progresso" no cabeçalho: % e barrinha por campanha, `tr.pcrow`, sticky em top:188px; + barras). O cabeçalho do mapa tem 3 linhas fixas: `tr.dtrow` (data de início, 38px), `tr.nmrow` (nomes, top:38px, 150px) e `tr.pcrow`; mudou uma altura, ajuste os `top` das seguintes. Ordem das campanhas: `campPorData()` = `data.inicio` crescente, sem data no fim (na ordem do cadastro); Gestão e Cadastro seguem em `campList()` (campo `ordem`). **Mapa consolidado** `#consolidado` → `vConsol` (desde 23/12; botão amarelo no Mapa de status, sem item próprio no menu): tabela `table.cons` com #, campanha, data início, aderência (= `stats(c).p`, em barra) e status, mesma ordem e mesmo filtro `S.fil`; no celular cada linha vira cartão; **Gestão de campanhas** `#gestao` (alias antigo `#campanhas`) → `vCamps` (cards com %, nº de TAGs com foto) e `#c-<id>` → `vCamp` (tabela por TAG com status, OS/OM e coluna Evidências; toque na linha abre o registro; "Sem foto" em vermelho quando Concluído sem evidência; sem botão de editar cadastro); **Cadastro** `#cadastro` → `vCad` (tabela das campanhas; linha `tr[data-cad]` abre `openCamp`; "+ Nova campanha"), com sub-abas `cadTabs()` para `#frota` → `vFrota` e `#usuarios` → `vUsers` (só Dono; ver "Usuários e papéis"). `NAV` mapeia hash → aba ativa; `route()`, `render()`. `stats(c)` devolve também `ev` (TAGs com alguma foto).
 - **registro (tag)**: `openReg(cid,tag)` abre `#dlgReg`; `segDraw` (botões de status), `fotoDraw`/`addFotos`/`shrink` (fotos → bucket), `saveReg` (upsert em `registros`, acrescenta `h[]`, apaga do bucket fotos removidas).
-- **campanha (cadastro)**: `openCamp`/`saveCamp` (upsert em `campanhas`, insere/apaga linhas de `registros` conforme TAGs marcadas). Campos extras: textarea, uma linha por campo, sufixo `:n` = número.
+- **campanha (cadastro)**: `openCamp`/`saveCamp` (upsert em `campanhas`, insere/apaga linhas de `registros` conforme TAGs marcadas). Anexos de exemplo: estado de edição em `CX`, `addAnexos` envia na hora, `saveCamp` grava a lista e apaga do bucket os removidos, e fechar sem salvar apaga os recém-enviados (evento `close` do `#dlgCamp`). `anxHtml(l,ed)` desenha no cadastro e na seção "Exemplo de aplicação" de `vCamp` (só aparece se houver anexo; o leitor também vê); `abrirArq` abre PDF em outra aba e baixa os demais. Campos extras: textarea, uma linha por campo, sufixo `:n` = número.
 - **frota**: `openEq`/`saveEq`.
 - **PDF**: `exportPdf(id)` carrega jsPDF sob demanda; capa, barra de %, tabela colorida por status, páginas de fotos antes/depois (`imgData` reduz para 1000 px).
 - **eventos**: um listener de `click`, `change`, `input` e `submit` no `document` (delegação por `data-*` e `id`).

@@ -39,3 +39,5 @@
 - **Mapa Consolidado (versão 23/12)**, pedido do Daniel: botão no Mapa de status que abre uma tabela no modelo da planilha dele, com número, campanha, data de início, aderência (% em barra verde) e status. Tem o mesmo filtro por status; tocar no nome abre a campanha.
 - **Data no Mapa de status**, pedido do Daniel: a data de início aparece acima do nome de cada campanha e o mapa fica em ordem crescente de data. No celular, em *Por campanha*, a data aparece acima do nome escolhido e a lista segue a mesma ordem. Campanhas sem data ficam no fim com "—" até a data ser preenchida no Cadastro.
 - Sem mudança no banco de dados.
+- **Fotos e anexos da campanha (versão 23/12 b)**, pedido do Daniel: no Cadastro, cada campanha aceita fotos e arquivos (PDF, Word, Excel, PowerPoint, até 20 MB cada) que mostram como ela deve ser aplicada. Aparecem para todos na página da campanha, na seção *Exemplo de aplicação*. Quem inclui e remove: Técnico, Administrador e Dono.
+- Banco: `supabase/anexos_campanha.sql` (o bucket de fotos passa a aceitar esses tipos de arquivo; permissões iguais).
