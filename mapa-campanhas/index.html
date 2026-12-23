@@ -92,7 +92,11 @@ tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
 .mapa thead th.c a{writing-mode:vertical-rl;transform:rotate(180deg);display:block;padding:8px 7px;text-decoration:none;color:var(--ink);font-weight:500;white-space:nowrap;max-height:146px;overflow:hidden;text-overflow:ellipsis}
 .mapa th.t{position:sticky;left:0;z-index:1;text-align:left;padding:0 10px;white-space:nowrap;font-weight:600;min-width:74px}
 .mapa thead th.t{z-index:3}
-.mapa thead tr.pcrow th{top:150px;vertical-align:middle;background:var(--bg);border-bottom:2px solid var(--band)}
+.mapa thead tr.dtrow th{height:38px;vertical-align:middle;text-align:center;border-bottom:0;font:600 13px/1.05 var(--hf);color:var(--ink);font-variant-numeric:tabular-nums}
+.mapa thead tr.dtrow th.t{font:600 11px var(--hf);text-align:left;text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
+.mapa thead tr.dtrow small{display:block;font-size:11px;font-weight:500;color:var(--mut)}
+.mapa thead tr.nmrow th{top:38px}
+.mapa thead tr.pcrow th{top:188px;vertical-align:middle;background:var(--bg);border-bottom:2px solid var(--band)}
 .mapa thead tr.pcrow th.t{font:600 11px var(--hf);text-transform:uppercase;letter-spacing:.5px;color:var(--mut)}
 .mapa th.pc{padding:5px 0 4px;text-align:center}
 .mapa th.pc b{display:block;font:700 13px/1 var(--hf)}.mapa th.pc small{font-size:9px}
@@ -101,6 +105,18 @@ tr[data-cad]{cursor:pointer}tr[data-cad]:hover td{background:var(--soft)}
 .mapa td button{display:block;width:34px;height:30px;border:0;padding:0;border-radius:0}
 .mapa tfoot th,.mapa tfoot td{position:sticky;bottom:0;background:var(--soft);font-size:11px;text-align:center;padding:6px 0;font-weight:600}
 .cell-na{background:repeating-linear-gradient(45deg,var(--s-na),var(--s-na) 4px,var(--line) 4px,var(--line) 5px)!important}
+/* mapa consolidado */
+table.cons{width:100%;border-collapse:collapse;margin-top:14px;background:var(--bg);border:1px solid var(--line);font-size:15px}
+.cons th{background:var(--y);color:var(--yink);font:700 16px var(--hf);text-transform:uppercase;letter-spacing:.4px;padding:9px 12px;text-align:center}
+.cons td{padding:7px 12px;border:1px solid var(--line);text-align:center;font-variant-numeric:tabular-nums}
+.cons th.nm,.cons td.nm{text-align:left}
+.cons td.nm a{color:var(--ink);font-weight:500;text-decoration:none}.cons td.nm a:hover{text-decoration:underline}
+.cons .ad{position:relative;height:26px;display:grid;place-items:center;font-weight:600}
+.cons .ad i{position:absolute;left:0;top:0;bottom:0;border:1px solid var(--s-ok);background:linear-gradient(90deg,color-mix(in srgb,var(--s-ok) 55%,var(--bg)),color-mix(in srgb,var(--s-ok) 12%,var(--bg)))}
+.cons .ad span{position:relative}
+.cons td.st{white-space:nowrap;font-weight:500;background:var(--soft)}
+.cons td.st.Em{background:light-dark(#FFF2A0,#4A4215);color:light-dark(#4D4100,#FFE68C)}
+.cons td.st.Co{background:light-dark(#dff3e8,#0f2e1f);color:var(--s-ok)}
 /* barras */
 .bars{display:grid;gap:8px;margin-top:10px}
 .bar{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) 52px;gap:10px;align-items:center;text-decoration:none;color:var(--ink);font-size:14px}
@@ -239,6 +255,17 @@ html:not([data-v]) .escolha{display:grid;place-items:center;min-height:100vh;min
 [data-v=cel] .mapa thead th.c a{padding:8px 11px}
 [data-v=cel] .mapa td button{width:44px;height:44px}
 [data-v=cel] section{padding:16px 14px}
+[data-v=cel] .cons,[data-v=cel] .cons tbody{display:block;border:0;background:none;font-size:16px}
+[data-v=cel] .cons thead{display:none}
+[data-v=cel] .cons tr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--y);border-radius:var(--r);margin-bottom:8px;overflow:hidden}
+[data-v=cel] .cons td{border:0;padding:8px 10px}
+[data-v=cel] .cons td.no{font-weight:700;padding-right:0}
+[data-v=cel] .cons td.nm{grid-column:2/-1}
+[data-v=cel] .cons td.nm a{display:block;font-weight:600}
+[data-v=cel] .cons td.dt{grid-column:1/3;text-align:left;color:var(--mut);font-size:15px}
+[data-v=cel] .cons td.dt::before{content:'Início: '}
+[data-v=cel] .cons td.st{grid-column:3;grid-row:2;font-size:15px}
+[data-v=cel] .cons td.adc{grid-column:1/-1;grid-row:3;padding-top:4px}
 [data-v=cel] .bars{gap:4px}
 [data-v=cel] .bar{grid-template-columns:minmax(0,1fr) 50px;gap:4px 10px;font-size:16px;padding:9px 0}
 [data-v=cel] .bar .tr{grid-column:1/-1;grid-row:2}
@@ -305,6 +332,8 @@ html:not([data-v]) .escolha{display:grid;place-items:center;min-height:100vh;min
 [data-v=pc] .mapa td button{width:100%}
 [data-v=pc] .mapa td button:hover{box-shadow:inset 0 0 0 3px var(--ink)}
 [data-v=pc] .mapa tbody tr:hover th.t{background:var(--y);color:var(--yink)}
+[data-v=pc] .cons{max-width:1200px}
+[data-v=pc] .cons td.no{width:48px}[data-v=pc] .cons td.dt{width:140px}[data-v=pc] .cons td.adc{width:260px;padding:3px}[data-v=pc] .cons td.st{width:160px}
 [data-v=pc] .bars{grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:10px 36px}
 [data-v=pc] .cards{grid-template-columns:repeat(auto-fill,minmax(310px,1fr))}
 [data-v=pc] table.list{overflow:clip}
@@ -331,17 +360,17 @@ function aplicarVer(v){const h=document.documentElement;if(v)h.dataset.v=v;else 
   <div class="esc-b">
     <button type="button" data-ver="cel"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18.5h2"/></svg><b>Celular</b><small>Tela vertical, botões grandes</small></button>
     <button type="button" data-ver="pc"><svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a1 1 0 0 1 1 1v10H4V5a1 1 0 0 1 1-1zM2 19h20"/></svg><b>PC/Notebook</b><small>Tela larga, mapa completo</small></button>
-  </div><small class="v">versão 22/12 e</small>
+  </div><small class="v">versão 23/12</small>
 </div></div>
 <div class="login" id="login" hidden><form id="fLogin">
-  <h2>Mapa de Campanhas</h2><small class="muted">versão 22/12 e</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
+  <h2>Mapa de Campanhas</h2><small class="muted">versão 23/12</small><p class="muted" style="margin:0">Entre com seu usuário e senha do Mapa de Campanhas.</p>
   <label>Usuário<input id="lgUser" autocomplete="username" autocapitalize="none"></label>
   <label>Senha<input id="lgPass" type="password" autocomplete="current-password"></label>
   <div class="err" id="lgErr"></div><button class="btn pri" id="lgBtn">Entrar</button><button type="button" class="btn" id="lgFechar">Continuar sem login</button>
 </form></div>
 <header class="top">
   <h1><b class="sig">MC</b> Mapa de Campanhas<span>Campanhas de melhoria | Manutenção</span><small class="h1-sub">Caminhões 794AC e 793F | S11D</small></h1>
-  <div class="stamp">versão 22/12 e</div>
+  <div class="stamp">versão 23/12</div>
 </header>
 <div class="tabs" id="tbar">
   <div class="tabs-l"><button class="hamb" id="menuBtn" aria-label="Abrir menu" aria-controls="drawer" aria-expanded="false"><span></span><span></span><span></span></button><span class="cur-page" id="curPage"></span></div>
@@ -446,6 +475,9 @@ const can=r=>r==='dono'?S.perfil==='dono':r==='admin'?S.role==='admin':r==='edit
 const tagSort=(a,b)=>a.localeCompare(b,'pt',{numeric:true});
 function stats(c){const v=Object.values(c.tags||{});const cnt={};ST.forEach(s=>cnt[s]=0);v.forEach(x=>cnt[x.s||'Pendente']=(cnt[x.s||'Pendente']||0)+1);const n=v.length-cnt['N/A'];const k=cnt['Concluído'];const ev=v.filter(x=>(x.fa||[]).length||(x.fd||[]).length).length;return{n,k,ev,p:n?Math.round(100*k/n):0,cnt,tot:v.length}}
 const campList=()=>Object.entries(S.camps).sort((a,b)=>(a[1].ordem||999)-(b[1].ordem||999)||a[1].nome.localeCompare(b[1].nome));
+// mapa de status e consolidado: data de início crescente; campanhas sem data ficam no fim, na ordem do cadastro
+const campPorData=()=>campList().sort((a,b)=>(a[1].inicio||'9999').localeCompare(b[1].inicio||'9999'));
+const filChips=()=>['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('');
 const miniBar=st=>`<div class="mini">${['Concluído','Em execução','Programado','Com pendência'].map(s=>st.cnt[s]?`<i style="width:${100*st.cnt[s]/st.tot}%;background:${col(s)}"></i>`:'').join('')}</div>`;
 const stsTag=s=>`<span class="sts"><i style="background:${col(s)};${s==='N/A'?'border:1px solid var(--line)':''}"></i>${esc(s)}</span>`;
 const blob=p=>URLS.get(p)?.u||'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
@@ -462,29 +494,37 @@ function menuPc(abre){document.documentElement.classList.toggle('semmenu',!abre)
 function escolherVer(v){fecharMenu();aplicarVer(v);if(v==='pc')menuPc(true);else document.documentElement.classList.remove('semmenu');scrollTo(0,0);render()}
 
 /* ---------- views ---------- */
-const NAV={painel:'painel',gestao:'gestao',campanhas:'gestao',cadastro:'cadastro',frota:'frota',usuarios:'usuarios'};
-const TIT={painel:'Mapa de status',gestao:'Gestão de campanhas',cadastro:'Cadastro de campanhas',frota:'Frota',usuarios:'Usuários'};
+const NAV={painel:'painel',consolidado:'painel',gestao:'gestao',campanhas:'gestao',cadastro:'cadastro',frota:'frota',usuarios:'usuarios'};
+const TIT={painel:'Mapa de status',consolidado:'Mapa consolidado',gestao:'Gestão de campanhas',cadastro:'Cadastro de campanhas',frota:'Frota',usuarios:'Usuários'};
 function abrirMenu(){$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('scrim').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');($('nav').querySelector('a.on')||$('nav').querySelector('a')).focus()}
 function fecharMenu(){if(ver()==='pc')return;$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');$('scrim').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
-function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a,#bnav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===r);a.toggleAttribute('aria-current',a.dataset.r===r)});$('curPage').textContent=TIT[r]||'';fecharMenu();scrollTo(0,0);render()}
+function route(){const h=location.hash.slice(1)||'painel';const r=h.startsWith('c-')?'gestao':NAV[h]||'painel';document.querySelectorAll('#nav a,#bnav a').forEach(a=>{a.classList.toggle('on',a.dataset.r===r);a.toggleAttribute('aria-current',a.dataset.r===r)});$('curPage').textContent=TIT[h]||TIT[r]||'';fecharMenu();scrollTo(0,0);render()}
 function render(){
   const v=$('view');
   if(!S.loaded){v.innerHTML=S.err?`<div class="notice err">${esc(S.err)}</div><div class="row"><button class="btn pri" id="btnRetry">Tentar de novo</button><button class="btn" id="btnEntrar2">Entrar com usuário</button></div>`:'<p class="muted">Carregando campanhas…</p>';return}
   const h=location.hash.slice(1)||'painel';
   if(h==='usuarios'&&!can('dono')||h==='cadastro'&&!can('edit')){location.replace('#painel');return}
   if(h.startsWith('c-')&&S.camps[h.slice(2)])return vCamp(h.slice(2));
-  ({painel:vPainel,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
+  ({painel:vPainel,consolidado:vConsol,gestao:vCamps,campanhas:vCamps,cadastro:vCad,frota:vFrota,usuarios:vUsers}[h]||vPainel)();
 }
 function mapaCel(camps){
   const [id,c]=camps.find(([i])=>i===S.mc)||camps[0];const s=stats(c);
   const tags=Object.keys(c.tags||{}).filter(t=>S.frota==='Todas'||(S.equip[t]?.frota||'—')===S.frota).sort(tagSort);
   const k={'Pendente':'pend','Em execução':'exec','N/A':'cell-na'};
-  return`<label class="campsel">Campanha<select id="mcSel">${camps.map(([i,x])=>`<option value="${esc(i)}" ${i===id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
+  return`<label class="campsel">Campanha · ${c.inicio?'início em '+fmtD(c.inicio):'sem data de início'}<select id="mcSel">${camps.map(([i,x])=>`<option value="${esc(i)}" ${i===id?'selected':''}>${esc(x.nome)}</option>`).join('')}</select></label>
   <div class="camphd"><b>${s.p}%</b><div>${miniBar(s)}<span class="muted" style="font-size:15px">${s.k} de ${s.n} concluídos</span></div><a href="#c-${esc(id)}">Ver lista</a></div>
   <div class="tiles">${tags.map(t=>{const x=c.tags[t].s||'Pendente';return`<button data-c="${esc(id)}" data-t="${esc(t)}" class="${k[x]||''}" style="background:${col(x)}" aria-label="${esc(t)} ${esc(x)}">${esc(t)}</button>`}).join('')||'<p class="muted" style="grid-column:1/-1">Nenhuma TAG desta frota na campanha.</p>'}</div>`;
 }
+function vConsol(){
+  const l=campPorData().filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
+  $('view').innerHTML=`<p><a href="#painel">← Mapa de status</a></p>
+  <h1>Mapa consolidado das campanhas</h1>
+  <p class="lead">Aderência = aplicações concluídas sobre o total de TAGs da campanha, sem contar as N/A.</p>
+  <div class="chips" id="fil" style="margin-top:14px">${filChips()}</div>
+  ${l.length?`<table class="cons"><thead><tr><th>#</th><th class="nm">Campanha</th><th>Data início</th><th>Aderência</th><th>Status</th></tr></thead><tbody>${l.map(([id,c],i)=>{const s=stats(c);return`<tr><td class="no">${i+1}</td><td class="nm"><a href="#c-${esc(id)}">${esc(c.nome)}</a></td><td class="dt">${fmtD(c.inicio)||'—'}</td><td class="adc"><div class="ad" title="${s.k} de ${s.n} concluídos"><i style="width:${s.p}%" ${s.p?'':'hidden'}></i><span>${s.p}%</span></div></td><td class="st ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</td></tr>`}).join('')}</tbody></table>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}`;
+}
 function vPainel(){
-  const all=campList();
+  const all=campPorData();
   const camps=all.filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
   const act=all.filter(([,c])=>c.status==='Em andamento');
   let n=0,k=0,pen=0,prog=0;act.forEach(([,c])=>{const s=stats(c);n+=s.n;k+=s.k;pen+=s.cnt['Com pendência'];prog+=s.cnt['Programado']});
@@ -495,17 +535,19 @@ function vPainel(){
   $('view').innerHTML=`
   <h1>${g}% das campanhas em andamento concluídas</h1>
   <p class="lead">${k} de ${n} aplicações feitas em ${act.length} campanhas ativas. ${toque()} em qualquer quadrado do mapa para ${can('edit')?'registrar':'ver'} status, OS/OM e fotos.</p>
+  <p style="margin:14px 0 0"><a class="btn pri" href="#consolidado" style="display:inline-flex;align-items:center;text-decoration:none">Mapa Consolidado</a></p>
   <div class="kpis">
     <div class="kpi"><b>${act.length}</b><span>campanhas em andamento</span></div>
     <div class="kpi g"><b>${k}</b><span>aplicações concluídas</span></div>
     <div class="kpi b"><b>${prog}</b><span>com OS/OM programada</span></div>
     <div class="kpi r"><b>${pen}</b><span>com pendência (BL, peça, anomalia)</span></div>
   </div>
-  <div class="row"><div class="chips" id="fil">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div><span class="sp"></span>
+  <div class="row"><div class="chips" id="fil">${filChips()}</div><span class="sp"></span>
   <select class="search" id="frSel" aria-label="Frota" style="width:auto">${frotas.map(f=>`<option value="${esc(f)}" ${S.frota===f?'selected':''}>${f==='Todas'?'Todas as frotas':esc(f)}</option>`).join('')}</select></div>
   <div class="legend">${ST.map(s=>`<span><i class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}"></i>${s}</span>`).join('')}</div>
   ${ver()==='cel'&&camps.length?`<div class="modo"><button data-modo="camp" class="${S.modo==='camp'?'on':''}">Por campanha</button><button data-modo="mapa" class="${S.modo==='mapa'?'on':''}">Mapa completo</button></div>`:''}
-  ${ver()==='cel'&&S.modo==='camp'&&camps.length?mapaCel(camps):camps.length?`<div class="mapa"><table><thead><tr><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
+  ${ver()==='cel'&&S.modo==='camp'&&camps.length?mapaCel(camps):camps.length?`<div class="mapa"><table><thead><tr class="dtrow"><th class="t">Início</th>${camps.map(([,c])=>{const [a,m,d]=(c.inicio||'').split('-');return d?`<th title="Início em ${fmtD(c.inicio)}">${d}/${m}<small>${a}</small></th>`:'<th title="Sem data de início">—</th>'}).join('')}</tr>
+  <tr class="nmrow"><th class="t">TAG</th>${camps.map(([id,c])=>`<th class="c"><a href="#c-${esc(id)}" title="${esc(c.nome)}">${esc(c.sigla||c.nome)}</a></th>`).join('')}</tr>
   <tr class="pcrow"><th class="t">Progresso</th>${camps.map(([id,c])=>{const s=stats(c);return`<th class="pc" title="${esc(c.nome)}: ${s.k} de ${s.n} concluídos"><b>${s.p}<small>%</small></b><i><u style="height:${s.p}%"></u></i></th>`}).join('')}</tr></thead>
   <tbody>${rows.map(t=>`<tr><th class="t">${esc(t)}</th>${camps.map(([id,c])=>{const r=c.tags?.[t];if(!r)return'<td></td>';const s=r.s||'Pendente';return`<td><button data-c="${esc(id)}" data-t="${esc(t)}" class="${s==='N/A'?'cell-na':''}" style="background:${col(s)}" title="${esc(t)} · ${esc(c.sigla)}: ${esc(s)}${r.os?' · OS '+esc(r.os):''}" aria-label="${esc(t)} ${esc(c.sigla)} ${esc(s)}"></button></td>`}).join('')}</tr>`).join('')}</tbody>
 </table></div>`:'<p class="muted">Nenhuma campanha neste filtro.</p>'}
@@ -515,7 +557,7 @@ function vPainel(){
 function vCamps(){
   const l=campList().filter(([,c])=>S.fil==='Todas'||c.status===S.fil);
   $('view').innerHTML=`<h1>Execução e evidências</h1><p class="lead">Escolha a campanha para ${can('edit')?'registrar':'ver'}, por TAG, o status, a OS/OM e as fotos de evidência (antes e depois).</p>
-  <div class="chips" id="fil" style="margin-top:14px">${['Em andamento','Planejada','Concluída','Todas'].map(f=>`<button class="chip ${S.fil===f?'on':''}" data-f="${f}">${f}</button>`).join('')}</div>
+  <div class="chips" id="fil" style="margin-top:14px">${filChips()}</div>
   <div class="cards">${l.map(([id,c])=>{const s=stats(c);return`<a class="card" href="#c-${esc(id)}"><div class="row"><span class="tag ${esc((c.status||'').slice(0,2))}">${esc(c.status)}</span><span class="sp"></span><span class="muted" style="font-size:13px">${c.inicio?'Início '+fmtD(c.inicio):''}</span></div><h3>${esc(c.nome)}</h3><div class="row"><span class="p">${s.p}%</span><span class="muted" style="font-size:14px">${s.k} de ${s.n} concluídos · ${s.ev} com foto${s.cnt['Com pendência']?` · <span style="color:var(--s-pen)">${s.cnt['Com pendência']} pendência(s)</span>`:''}</span></div>${miniBar(s)}</a>`}).join('')||'<p class="muted">Nenhuma campanha.</p>'}</div>`;
 }
 function vCamp(id){
